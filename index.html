@@ -14,12 +14,12 @@
 --rim:inset 0 1.5px 1px rgba(255,255,255,.72),inset 0 -1.5px 1px rgba(255,255,255,.34),inset 2px 0 2px -1px rgba(255,255,255,.4),inset -2px 0 2px -1px rgba(255,255,255,.4),inset 0 0 20px rgba(255,255,255,.1);
 --top:max(18px,calc(env(safe-area-inset-top) + 8px));--bot:max(12px,calc(env(safe-area-inset-bottom) - 12px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:100%;overflow:hidden;background:#000;-webkit-text-size-adjust:100%}
-body{margin:0;height:100%;width:100%;position:fixed;inset:0;background:#000;color:#fff;font-family:Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html{height:var(--vh,100%);overflow:hidden;background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;height:var(--vh,100%);width:100%;position:fixed;inset:0;background:#000;color:#fff;font-family:Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 a{color:inherit;text-decoration:none}h1,h2,p{margin:0}svg,img,canvas{display:block}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}[hidden]{display:none!important}
-#app{transition:--c1 1.4s,--c2 1.4s;position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#000;isolation:isolate}
+#app{transition:--c1 1.4s,--c2 1.4s;position:fixed;top:0;height:var(--vh,100%);left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#000;isolation:isolate}
 .glow{position:absolute;z-index:-1;left:50%;bottom:-376px;width:610px;height:610px;margin-left:-305px;border-radius:50%;background:radial-gradient(circle,#fff2ea 0%,color-mix(in srgb,var(--c1) 50%,#ffb08a) 16%,var(--c1) 34%,var(--c2) 52%,rgba(60,10,60,0) 70%);transition:transform .8s cubic-bezier(.2,.9,.25,1)}
 #app.full .glow{transform:translateY(-50px)}
 .haze{position:absolute;z-index:-1;top:-80px;right:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--c2),rgba(0,0,0,0) 70%)}
@@ -199,6 +199,8 @@ async function api(method, path, q, body, again) {
 const get = (p, q) => api('GET', p, q);
 
 
+function fitH() { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, port = innerHeight >= innerWidth; const h = sa && port ? Math.max(innerHeight, screen.height) : innerHeight; document.documentElement.style.setProperty('--vh', h + 'px'); }
+fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', () => setTimeout(fitH, 300));
 /* ---------- playlists hechas por Claude ---------- */
 const MK = [{"name": "Patapim 2.0", "items": [["Ultima Cena", "Hades66", 0], ["LNMLDM", "Hades66", 0], ["YO QUIERO", "Hades66", 1], ["Lukeando", "Hades66", 1], ["Manhattan II", "Hades66", 0], ["OUVIOU", "Hades66", 0], ["Hablame de Dinero", "Hades66", 0], ["Tokicha", "J Castle", 0], ["Happy Monday (W Sound 10)", "W Sound", 0], ["444", "Yan Block", 1], ["9X19", "Slayter", 1], ["PACTO", "Jay Wheeler", 1], ["SETEADORA", "LAJA", 0], ["MAS QUE AMIGOS", "Blessd", 0], ["PALABRAS SOBRAN", "Blessd", 1], ["SRT", "Clarent", 0], ["BIENVENIDA", "Clarent", 0], ["Killa", "Bryant Myers", 0], ["McLaren", "YOVNGCHIMI", 0], ["TRAQUETO", "iZaak", 0], ["Casamigos", "Clarent", 0], ["Gra Gra Boom", "Clarent", 0], ["La de Bassy", "Clarent", 0], ["BABAYAGA", "Clarent", 0], ["Scat Pack", "Clarent", 0], ["NCAA", "Clarent", 0], ["Sport+ RMX", "Clarent", 1], ["ANTIOQUIA", "Blessd", 0], ["La Ruta", "Arcángel", 0], ["Baby Father 2.0", "YOVNGCHIMI", 0], ["Baby Glock", "YOVNGCHIMI", 0], ["TU$$I", "YOVNGCHIMI", 0], ["Glizzy Walk 2.5", "YOVNGCHIMI", 0], ["Baby Demon", "Anuel AA", 0], ["MODELITO", "Mora", 0], ["VVS4L", "Glizzy Gvng", 0], ["DIABLITA", "Myke Towers", 0], ["HELLCAT", "Eladio Carrión", 0], ["Kirby", "Conep", 0], ["VVS SWITCH", "Pressure 9X19", 1], ["QUIENES SON", "CDobleta", 0], ["2xLL", "JC Reyes", 0], ["MVLAN", "YOVNGCHIMI", 0], ["A 300", "JC Reyes", 0], ["BADGYAL", "SAIKO", 0], ["REMEDIO", "JC Reyes", 0], ["FLIPA", "JC Reyes", 0], ["STAR", "JC Reyes", 0], ["MUEVE ESE CULO", "JC Reyes", 0], ["BARRIO FINO", "JC Reyes", 0], ["TLX", "Luar La L", 0], ["OVER", "Luar La L", 0], ["Loka", "Luar La L", 0], ["Pieza Exhibición", "Luar La L", 0], ["Fuego Al ZAZA", "Luar La L", 0], ["Dame La Verde", "Luar La L", 0], ["Problema", "Dei V", 0], ["Baja y Sube", "Rokero", 0], ["BONNIE AND CLYDE", "iZaak", 1], ["YOGURCITO", "Blessd", 1], ["CLIMA", "Dei V", 0], ["Trending", "Dei V", 1], ["Quién Es Dei V?", "Dei V", 0], ["Martini", "Dei V", 0], ["Right Thru", "Dei V", 0], ["VVS", "Dei V", 0], ["Narcotics", "Dei V", 0], ["Single", "Dei V", 0], ["Te Capie", "Dei V", 0], ["$UELTA GATITA $UELTA", "Omar Courtz", 0], ["QUÉ LÍO", "Blessd", 0], ["JOKER", "Blessd", 0], ["URUS BLUE", "Blessd", 0], ["SORNERO", "Blessd", 0], ["MERO TOTE", "Blessd", 0], ["AGUA BENDITA", "Blessd", 0], ["NUEVA YORK", "Blessd", 0], ["CAPCANA COCOA", "Blessd", 0], ["BALCONCITO", "Blessd", 0], ["HO2", "FANTA ROSARIO", 0], ["5'3", "Yan Block", 0], ["Talento", "Yan Block", 0], ["111", "Yan Block", 0], ["18", "Yan Block", 0], ["Yo sé", "Yan Block", 0], ["666", "Yan Block", 0], ["secuestro", "Slayter", 0], ["Cri-Card", "Conep", 0], ["After", "Conep", 0], ["Contigo Na' Más", "Luar La L", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Ahora Me Llama", "Juhn", 1], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["La Ocasión", "De La Ghetto", 0], ["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Otra Mujer", "Ñengo Flow", 0], ["Acapella", "Bryant Myers", 0]]}, {"name": "SKTRT Old", "items": [["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Estamos Bien", "Bad Bunny", 0], ["La Ocasión", "De La Ghetto", 0], ["Me Acostumbré", "Arcángel", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Yeezy", "Anuel AA", 0], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Ahora Me Llama", "Juhn", 1], ["Acapella", "Bryant Myers", 0], ["Dentro de Ti", "Franco \"El Gorilla\"", 0], ["Ella Y Yo", "Pepe Quintana", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["Ella Te Las Va A Pegar", "Jon Z", 0], ["Otra Mujer", "Ñengo Flow", 0], ["Hoy", "Ñengo Flow", 0], ["Asalto", "Almighty", 0], ["Guerra", "Almighty", 0], ["Adderall", "Almighty", 0], ["Sólida", "Almighty", 0], ["Bryant Myers", "Bryant Myers", 0], ["Como Panas", "Bryant Myers", 0]]}];
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -524,7 +526,11 @@ const V = {
     if (id !== vid) return; const m = l.find(x => x.id === mid); if (!m) return go('#/');
     V.lista(m.name, 'Tus favoritas y canciones nuevas de ' + m.artist + '. Cambia cada día.', m.tracks, m.name);
   },
-  hora() { const { l, days } = hourMix(), p = parte(); V.lista('Tu mix de la ' + p, days < 7 ? `Aprendiendo tus horas: llevo ${days} ${days === 1 ? 'día' : 'días'}. Mejora con el uso.` : 'Lo que sueles poner a esta hora.', l, 'Mix de la ' + p); },
+  async hora() {
+    const { days } = hourMix(), p = parte(); let { l } = hourMix();
+    if (l.length < 50) { show('<p class="msg" style="margin-top:30vh">Preparando tu mix…</p>', ''); const id = vid; try { const ms = await mixes(), names = new Set(l.flatMap(t => t.artists.map(a => a.name))), all = ms.flatMap(m => m.tracks), r = seeded(new Date().toDateString() + p); l = uniq([...l, ...shuffle(all.filter(t => t.artists?.some(a => names.has(a.name))), r), ...shuffle(all, r)]).slice(0, 60); } catch {} if (id !== vid) return; }
+    V.lista('Tu mix de la ' + p, days < 7 ? `Aprendiendo tus horas: llevo ${days} ${days === 1 ? 'día' : 'días'}. Mejora con el uso.` : 'Lo que sueles poner a esta hora.', l, 'Mix de la ' + p);
+  },
   async descubrir() {
     const id = show(`<div class="disc"><div class="ptop"><a class="b" href="#/" aria-label="Cerrar">${ic('down')}</a><div style="flex:1;text-align:center;font-size:17px;font-weight:600">Descubrir</div><span id="dn" style="width:76px;text-align:right;font-size:13px;color:var(--soft)"></span></div><div id="dz" class="dcard"><p class="msg">Buscando canciones nuevas…</p></div><div class="dbtn" id="db" hidden>${btn('dNo', 'Pasar', ic('x', 26))}${btn('dYes', 'Guardar en me gusta', heart())}<button class="orb" style="width:78px;height:78px" data-act="dPlay" aria-label="Escuchar">${ic('play', 32)}</button>${btn('dQ', 'Añadir a la cola', ic('plus', 24))}</div><p class="msg" style="padding:4px 0 0;font-size:14px">Desliza a la derecha para guardar y a la izquierda para pasar</p></div>`, '', 'full');
     let pool; try { const seen = new Set(store.get('dseen') || []); pool = shuffle(uniq((await mixes()).flatMap(m => m.fresh || [])).filter(t => !seen.has(t.uri)), Math.random); } catch (e) { if (id === vid) $('#dz').innerHTML = fail(e); return; }
@@ -569,28 +575,33 @@ const parte = (h = new Date().getHours()) => h < 6 ? 'madrugada' : h < 13 ? 'ma�
 function hourMix() {
   const h = store.get('hist') || [], H = new Date().getHours(), score = {}, info = {};
   h.forEach(x => { const d = Math.abs(new Date(x.t).getHours() - H), n = Math.min(d, 24 - d); if (n > 1) return; score[x.u] = (score[x.u] || 0) + (n ? 1 : 2); info[x.u] = x; });
-  return { l: Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, 30).map(u => toT(info[u])), days: new Set(h.map(x => new Date(x.t).toDateString())).size };
+  return { l: Object.keys(score).sort((a, b) => score[b] - score[a]).slice(0, 60).map(u => toT(info[u])), days: new Set(h.map(x => new Date(x.t).toDateString())).size };
 }
 async function artistTracks(id) {
-  const al = ((await get(`/artists/${encodeURIComponent(id)}/albums`, { include_groups: 'album,single', limit: 10 }))?.items || []).filter(Boolean).slice(0, 8);
+  const al = [];
+  for (const g of ['album,single', 'appears_on']) for (let off = 0; off < 20; off += 10) {
+    const r = await get(`/artists/${encodeURIComponent(id)}/albums`, { include_groups: g, limit: 10, offset: off }).catch(() => null);
+    al.push(...(r?.items || []).filter(Boolean)); if (!r?.next) break;
+  }
   if (!al.length) return [];
-  let full; try { full = (await get('/albums', { ids: al.map(x => x.id).join(',') }))?.albums || []; } catch { full = await Promise.all(al.slice(0, 4).map(x => get('/albums/' + encodeURIComponent(x.id)).catch(() => null))); }
+  const full = [];
+  for (let i = 0; i < al.length; i += 20) { const part = al.slice(i, i + 20); try { full.push(...((await get('/albums', { ids: part.map(x => x.id).join(',') }))?.albums || [])); } catch { full.push(...await Promise.all(part.slice(0, 6).map(x => get('/albums/' + encodeURIComponent(x.id)).catch(() => null)))); } }
   return full.filter(Boolean).flatMap(ab => (ab.tracks?.items || []).filter(t => t?.uri && t.artists?.some(x => x.id === id)).map(t => slim({ ...t, album: { images: ab.images } })));
 }
 let mixP = null;
 function mixes() {
-  const day = new Date().toDateString(), c = store.get('mixes');
+  const day = new Date().toDateString(), c = store.get('mixes2');
   if (c?.day === day && c.l?.length) return Promise.resolve(c.l);
   return mixP ||= (async () => {
     const [arts, ...tops] = await Promise.all([get('/me/top/artists', { limit: 6, time_range: 'medium_term' }), ...['short_term', 'medium_term', 'long_term'].map(r => get('/me/top/tracks', { limit: 50, time_range: r }).catch(() => null))]);
     const mine = uniq([...tops.flatMap(x => x?.items || []), ...(store.get('hist') || []).map(toT)]), known = new Set(mine.map(t => t.uri)), out = [];
     for (const a of (arts?.items || []).filter(Boolean)) {
-      const r = seeded(day + a.id), fav = shuffle(mine.filter(t => t.artists?.some(x => x.name === a.name)), r).slice(0, 15).map(slim);
-      let fresh = []; try { fresh = shuffle(uniq(await artistTracks(a.id)).filter(t => !known.has(t.uri)), r).slice(0, 40); } catch {}
-      const l = []; for (let i = 0; i < 15; i++) { if (fav[i]) l.push(fav[i]); if (fresh[i]) l.push(fresh[i]); }
+      const r = seeded(day + a.id), fav = shuffle(mine.filter(t => t.artists?.some(x => x.name === a.name)), r).slice(0, 25).map(slim);
+      let fresh = []; try { fresh = shuffle(uniq(await artistTracks(a.id)).filter(t => !known.has(t.uri)), r).slice(0, 70); } catch {}
+      const l = []; for (let i = 0; l.length < 60 && (fav[i] || fresh[i] || i < 70); i++) { if (fav[i]) l.push(fav[i]); if (fresh[i] && l.length < 60) l.push(fresh[i]); }
       if (l.length >= 5) out.push({ id: 'mix-' + a.id, name: 'Mix ' + a.name, artist: a.name, images: (a.images || []).slice(-2), tracks: l, fresh });
     }
-    if (out.length) store.set('mixes', { day, l: out });
+    if (out.length) store.set('mixes2', { day, l: out });
     return out;
   })().finally(() => mixP = null);
 }
