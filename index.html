@@ -12,14 +12,14 @@
 @property --c2{syntax:"<color>";inherits:true;initial-value:rgba(150,20,90,.7)}
 :root{--soft:#f0e2e2;--orb:radial-gradient(circle at 34% 16%,#fff 0%,#ffd2bd 14%,#ff6a55 42%,#c11d4a 78%,#ff9a7a 100%);
 --rim:inset 0 1.5px 1px rgba(255,255,255,.72),inset 0 -1.5px 1px rgba(255,255,255,.34),inset 2px 0 2px -1px rgba(255,255,255,.4),inset -2px 0 2px -1px rgba(255,255,255,.4),inset 0 0 20px rgba(255,255,255,.1);
---top:max(18px,calc(env(safe-area-inset-top) + 8px));--bot:max(18px,calc(env(safe-area-inset-bottom) + 2px))}
+--top:max(18px,calc(env(safe-area-inset-top) + 8px));--bot:max(12px,calc(env(safe-area-inset-bottom) - 12px))}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:100%;background:#000;-webkit-text-size-adjust:100%}
-body{margin:0;height:100%;background:#000;color:#fff;font-family:Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
+html{height:100%;overflow:hidden;background:#000;-webkit-text-size-adjust:100%}
+body{margin:0;height:100%;width:100%;position:fixed;inset:0;background:#000;color:#fff;font-family:Figtree,system-ui,sans-serif;overflow:hidden;overscroll-behavior:none}
 button,input{font:inherit;color:inherit}button{border:0;background:none;padding:0;cursor:pointer;text-align:inherit}
 a{color:inherit;text-decoration:none}h1,h2,p{margin:0}svg,img,canvas{display:block}
 :focus-visible{outline:2px solid #fff;outline-offset:3px}[hidden]{display:none!important}
-#app{transition:--c1 1.4s,--c2 1.4s;position:relative;height:100vh;height:100dvh;max-width:480px;margin:0 auto;overflow:hidden;background:#000;isolation:isolate}
+#app{transition:--c1 1.4s,--c2 1.4s;position:fixed;top:0;bottom:0;left:0;right:0;max-width:480px;margin:0 auto;overflow:hidden;background:#000;isolation:isolate}
 .glow{position:absolute;z-index:-1;left:50%;bottom:-376px;width:610px;height:610px;margin-left:-305px;border-radius:50%;background:radial-gradient(circle,#fff2ea 0%,color-mix(in srgb,var(--c1) 50%,#ffb08a) 16%,var(--c1) 34%,var(--c2) 52%,rgba(60,10,60,0) 70%);transition:transform .8s cubic-bezier(.2,.9,.25,1)}
 #app.full .glow{transform:translateY(-50px)}
 .haze{position:absolute;z-index:-1;top:-80px;right:-60px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--c2),rgba(0,0,0,0) 70%)}
@@ -105,6 +105,10 @@ dialog h2{margin:0 10px 10px}dialog p{margin:0 10px 8px;font-size:16px;line-heig
 .stamp{position:absolute;z-index:3;top:9%;padding:8px 16px;border-radius:14px;font-size:20px;font-weight:700;letter-spacing:.06em;border:3px solid;opacity:0;background:rgba(0,0,0,.35)}.stamp.yes{left:6%;color:#a6ffb8;transform:rotate(-12deg)}.stamp.no{right:6%;color:#ffb8c4;transform:rotate(12deg)}
 .dbtn{display:flex;justify-content:center;align-items:center;gap:16px;margin:12px 0 4px}.dbtn .b{width:60px;height:60px}
 .opt[disabled]{opacity:.5}
+#view>*,.pl,#hay,.tit,.disc,.dcard,.dcard .tit,.pinfo,.ptop,.ctl,.bar,.prog{min-width:0;max-width:100%}
+.tit,.dcard .tit{width:100%;overflow:hidden}.tit p,.tit h1{max-width:100%}.dcard .tit h1,.dcard .tit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pinfo .two h1{display:block}#view{overflow-x:hidden}
+#foot{grid-template-columns:minmax(0,1fr)}#mini,#foot .bar,.dock{min-width:0}
 </style></head><body>
 <div id="app"><div class="glow" aria-hidden="true"></div><main id="view"></main>
 <footer id="foot"><div id="mini" class="g" hidden><a href="#/player" aria-label="Abrir el reproductor"><img alt=""><span class="two"><b></b><i></i></span></a><button class="b" data-act="devices" aria-label="Cambiar dónde suena" style="width:44px;height:44px"></button><button class="orb" style="width:50px;height:50px" data-act="toggle" data-s="22"></button></div><div class="bar"><nav class="dock g" aria-label="Secciones"></nav></div></footer>
