@@ -115,12 +115,16 @@ dialog h2{margin:0 10px 10px}dialog p{margin:0 10px 8px;font-size:16px;line-heig
 .ver{margin:14px 0 0;font-size:12px;color:var(--soft);text-align:center;opacity:.7}#mini{touch-action:none}#mini img{pointer-events:none;-webkit-user-drag:none}
 #mini,#mini a{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #dprog{padding:14px 8px 0}#dprog div:last-child{margin-top:8px}#seek input:disabled{opacity:.4}
+.song{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}.song[hidden]{display:none}
+.chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;margin:2px -16px 6px;padding:0 16px;flex:none}.chips::-webkit-scrollbar{display:none}
+.chips button{flex:none;height:34px;padding:0 14px;border-radius:17px;font:600 14px Figtree,sans-serif;color:#fff;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18)}.chips button[aria-pressed=true]{background:#fff;color:#1a0610}
+.cbig{display:flex;justify-content:center;align-items:center;gap:26px}.cbig .b{width:92px;height:92px}.coche .tit h1{white-space:normal;line-height:1.1}
 </style></head><body>
 <div id="app"><div class="glow" aria-hidden="true"></div><main id="view"></main>
 <footer id="foot"><div id="mini" class="g" hidden><a href="#/player" draggable="false" aria-label="Abrir el reproductor"><img alt=""><span class="two"><b></b><i></i></span></a><button class="b" data-act="devices" aria-label="Cambiar dónde suena" style="width:44px;height:44px"></button><button class="orb" style="width:50px;height:50px" data-act="toggle" data-s="22"></button></div><div class="bar"><nav class="dock g" aria-label="Secciones"></nav></div></footer>
 <div id="toast" class="g" role="status"></div></div><dialog aria-label="Panel"></dialog>
 <script>'use strict';
-const VER = '1.5 (22 dic)';
+const VER = '1.6 (22 dic)';
 const API = 'https://api.spotify.com/v1', AUTH = 'https://accounts.spotify.com';
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-top-read user-library-read user-library-modify playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -133,10 +137,10 @@ const store = {
   set(k, v) { mem[k] = v; try { localStorage.setItem('rsp_' + k, JSON.stringify(v)); } catch {} },
   del(k) { delete mem[k]; try { localStorage.removeItem('rsp_' + k); } catch {} }
 };
-const S = { demo: false, me: null, p: null, queue: [], liked: {}, lists: null, range: 'short_term', tab: 'pl', q: '', lists_: {}, hold: 0, blocked: 0, back: [], lastT: null, backIn: 0 };
+const S = { demo: false, me: null, p: null, queue: [], liked: {}, lists: null, range: 'short_term', tab: 'pl', q: '', lists_: {}, hold: 0, blocked: 0, back: [], lastT: null, backIn: 0, tm: {}, sleep: null, dArt: '' };
 
 /* ---------- iconos ---------- */
-const LINE = { user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5', lib: 'M4 5v14M9 5v14M14 5l5 14', stats: 'M5 20v-7M12 20V5M19 20v-11', down: 'M6 9l6 6 6-6', back: 'M15 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01', queue: 'M4 6h16M4 12h16M4 18h9', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', shuffle: 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3', vol: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', dev: 'M4 5h16v11H4zM9 20h6', out: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', x: 'M6 6l12 12M18 6L6 18', spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z' };
+const LINE = { clock: 'M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M12 7v5l3 2', car: 'M5 16V11l2-5h10l2 5v5M3 16h18v3H3zM7 19v1M17 19v1M5 11h14', user: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8M4 20c1.5-3.5 4.5-5 8-5s6.5 1.5 8 5', home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5', lib: 'M4 5v14M9 5v14M14 5l5 14', stats: 'M5 20v-7M12 20V5M19 20v-11', down: 'M6 9l6 6 6-6', back: 'M15 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01', queue: 'M4 6h16M4 12h16M4 18h9', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', shuffle: 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3', vol: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', dev: 'M4 5h16v11H4zM9 20h6', out: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', x: 'M6 6l12 12M18 6L6 18', spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z' };
 const FILL = { play: 'M8 5v14l11-7z', pause: 'M7 5h4v14H7zM13 5h4v14h-4z', prev: 'M19 5v14L8 12zM5 5h2v14H5z', next: 'M5 5v14l11-7zM17 5h2v14h-2z' };
 const HEART = 'M12 20s-7.5-4.600-9-9.300C2 7.300 4.200 4.500 7.300 4.500c2 0 3.700 1.100 4.700 2.900 1-1.800 2.700-2.900 4.700-2.900 3.100 0 5.300 2.800 4.300 6.200C19.500 15.400 12 20 12 20z';
 const ic = (n, s = 22) => n in FILL ? `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="currentColor"><path d="${FILL[n]}"/></svg>` : `<svg aria-hidden="true" width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${n === 'more' ? 3 : 1.9}" stroke-linecap="round" stroke-linejoin="round"><path d="${LINE[n]}"/></svg>`;
@@ -250,6 +254,76 @@ function miniGest(m) {
   m.addEventListener('click', e => { if (moved) { e.preventDefault(); e.stopPropagation(); moved = false; } }, true);
 }
 miniGest($('#mini'));
+
+/* ---------- 1.6: temporizador, menú al mantener, volver a escuchar, tu mes, coche, revisar ---------- */
+function sleepCheck() {
+  const z = S.sleep, p = S.p; if (!z || !p?.item) return;
+  const fire = z.at ? Date.now() >= z.at : (p.item.uri !== z.uri || now() >= p.item.duration_ms - 900);
+  if (!fire) return; S.sleep = null;
+  if (p.is_playing) A.toggle().then(() => toast('Temporizador: música en pausa'), explain);
+}
+const sleepTxt = () => { const z = S.sleep; if (!z) return ''; return z.at ? 'quedan ' + Math.max(1, Math.round((z.at - Date.now()) / 60000)) + ' min' : 'al acabar la canción'; };
+function songMenu(t) {
+  const liked = S.liked[t.uri], arts = (t.artists || []).filter(a => a.id).slice(0, 3);
+  sheet(`<div style="display:flex;gap:14px;align-items:center;margin-bottom:8px"><img src="${esc(cover(t, 100))}" alt="" style="width:56px;height:56px;border-radius:14px;object-fit:cover"><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span></div>
+<button class="opt" data-act="mQueue" data-uri="${esc(t.uri)}">${ic('plus')}Añadir a la cola</button>
+<button class="opt" data-act="save" data-uri="${esc(t.uri)}">${ic('queue')}Añadir a una playlist</button>
+<button class="opt" data-act="mLike" data-uri="${esc(t.uri)}">${heart(liked)}${liked ? 'Quitar de me gusta' : 'Guardar en me gusta'}</button>
+${arts.map(a => `<button class="opt" data-act="artist" data-id="${esc(a.id)}" data-name="${esc(a.name)}">${ic('user')}Ir a ${esc(a.name)}</button>`).join('')}
+<button class="opt" data-act="mShare" data-uri="${esc(t.uri)}">${ic('share')}Compartir</button>`);
+}
+(() => {
+  let tm = null, x0 = 0, y0 = 0; S.lp = 0;
+  document.addEventListener('pointerdown', e => { const r = e.target.closest('.song'); if (!r || e.target.closest('[data-act=add]')) return; x0 = e.clientX; y0 = e.clientY; clearTimeout(tm); tm = setTimeout(() => { const t = S.tm[r.dataset.uri]; if (!t) return; S.lp = Date.now(); navigator.vibrate?.(15); songMenu(t); }, 480); });
+  document.addEventListener('pointermove', e => { if (tm && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) { clearTimeout(tm); tm = null; } });
+  ['pointerup', 'pointercancel', 'scroll'].forEach(ev => document.addEventListener(ev, () => { clearTimeout(tm); tm = null; }, true));
+  document.addEventListener('click', e => { if (Date.now() - S.lp < 700 && e.target.closest('.song')) { e.stopPropagation(); e.preventDefault(); } }, true);
+  document.addEventListener('contextmenu', e => { if (e.target.closest('.song')) e.preventDefault(); });
+})();
+async function recentRow() {
+  const h = (store.get('hist') || []).slice().reverse(), seen = new Set(), out = [];
+  for (const x of h) { if (!x.c || seen.has(x.c)) continue; seen.add(x.c); out.push(x); if (out.length >= 10) break; }
+  const pls = await playlists().catch(() => []), cache = store.get('artc') || {}, items = [];
+  for (const x of out) {
+    const [, type, id] = x.c.split(':').slice(-3).length === 3 ? x.c.split(':').slice(-3) : ['', '', ''];
+    if (/collection$/.test(x.c)) items.push({ href: '#/playlist/megusta', img: NOIMG, name: 'Tus me gusta' });
+    else if (type === 'playlist') { const p = pls.find(q => q.id === id); items.push({ href: '#/playlist/' + id, img: p ? pic(p.images, 300) : x.i, name: p?.name || 'Playlist' }); }
+    else if (type === 'artist') { if (!cache[id]) { try { const a = await get('/artists/' + encodeURIComponent(id)); cache[id] = { n: a?.name, i: pic(a?.images, 300) }; } catch { continue; } } items.push({ href: '#/artista/' + id, img: cache[id].i, name: cache[id].n, round: 1 }); }
+    else if (type === 'album') items.push({ href: '', img: x.i, name: x.n, uri: x.c });
+  }
+  store.set('artc', cache);
+  return items.length ? items.map(i => i.href ? `<a href="${esc(i.href)}"><span class="slab"${i.round ? ' style="border-radius:50%"' : ''}><img src="${esc(i.img)}" alt="" loading="lazy"${i.round ? ' style="border-radius:50%"' : ''}></span><span class="name">${esc(i.name)}</span></a>` : `<button data-act="playCtx" data-uri="${esc(i.uri)}"><span class="slab"><img src="${esc(i.img)}" alt="" loading="lazy"></span><span class="name">${esc(i.name)}</span></button>`).join('') : '<p class="msg">Cuando escuches algo aparecerá aquí.</p>';
+}
+function monthStats() {
+  const h = (store.get('hist') || []).filter(x => x.t > Date.now() - 30 * 864e5); if (h.length < 5) return null;
+  const cs = {}, ca = {}, hr = Array(24).fill(0); let ms = 0;
+  h.forEach(x => { cs[x.u] = (cs[x.u] || 0) + 1; const a = (x.a || '').split(', ')[0]; if (a) ca[a] = (ca[a] || 0) + 1; hr[new Date(x.t).getHours()]++; ms += x.d || 0; });
+  const su = Object.keys(cs).sort((a, b) => cs[b] - cs[a])[0], song = h.find(x => x.u === su), art = Object.keys(ca).sort((a, b) => ca[b] - ca[a])[0], hour = hr.indexOf(Math.max(...hr));
+  return { song, songN: cs[su], art, artN: ca[art], hour, mins: Math.round(ms / 60000), dist: Object.keys(cs).length, days: new Set(h.map(x => new Date(x.t).toDateString())).size };
+}
+function monthHtml() {
+  const m = monthStats(); if (!m) return '';
+  const hh = `${String(m.hour).padStart(2, '0')}:00–${String((m.hour + 1) % 24).padStart(2, '0')}:00`;
+  return `<h2>Tu mes</h2><div class="stats2"><div class="stat g"><div class="big">${m.mins.toLocaleString('es-ES')}</div><p>minutos en 30 días</p></div><div class="stat g"><div class="big">${m.dist}</div><p>canciones distintas</p></div></div>
+<button class="card g" data-act="hsong" data-uri="${esc(m.song.u)}" style="width:100%;margin-top:12px"><span class="slab"><img src="${esc(m.song.i)}" alt=""></span><span class="two"><b>${esc(m.song.n)}</b><i>Tu canción del mes · ${m.songN} veces</i></span>${ic('play', 24)}</button>
+<div class="stats2" style="margin-top:12px"><div class="stat g"><div class="big" style="font-size:24px;line-height:1.15">${esc(m.art)}</div><p>tu artista · ${m.artN} escuchas</p></div><div class="stat g"><div class="big" style="font-size:24px;line-height:1.15">${hh}</div><p>tu hora favorita</p></div></div>
+<button class="cta orb" data-act="monthCard" style="margin-top:14px">${ic('share', 22)}Compartir tu mes</button>`;
+}
+function monthCard() {
+  const m = monthStats(); if (!m) return toast('Aún no hay datos suficientes de este mes.');
+  const W = 1080, H = 1920, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d');
+  x.fillStyle = '#000'; x.fillRect(0, 0, W, H);
+  let g = x.createRadialGradient(W / 2, H + 300, 0, W / 2, H + 300, 1300); [[0, '#fff2ea'], [.16, '#ffb08a'], [.36, '#ff2f4e'], [.55, 'rgba(150,20,90,.7)'], [.75, 'rgba(0,0,0,0)']].forEach(([o, k]) => g.addColorStop(o, k)); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  const fit = (s, size, w) => { x.font = size; if (x.measureText(s).width <= w) return s; while (s.length > 1 && x.measureText(s + '…').width > w) s = s.slice(0, -1); return s + '…'; };
+  x.textAlign = 'left'; x.fillStyle = 'rgba(255,240,236,.8)'; x.font = '600 46px Figtree, sans-serif'; x.fillText('MI MES EN RESPLANDOR', 110, 260);
+  const rows = [['Minutos escuchados', m.mins.toLocaleString('es-ES')], ['Canción del mes', m.song.n], ['Artista del mes', m.art], ['Hora favorita', String(m.hour).padStart(2, '0') + ':00'], ['Canciones distintas', String(m.dist)]];
+  rows.forEach(([k, v], i) => { const y = 440 + i * 230; x.fillStyle = 'rgba(255,240,236,.7)'; x.font = '500 42px Figtree, sans-serif'; x.fillText(k, 110, y); x.fillStyle = '#fff'; x.fillText(fit(v, '700 96px Figtree, sans-serif', 860), 110, y + 105); });
+  x.textAlign = 'center'; x.font = '600 36px Figtree, sans-serif'; x.fillStyle = 'rgba(40,4,20,.85)'; x.fillText('Resplandor', W / 2, H - 150);
+  const u = c.toDataURL('image/png'), bin = atob(u.split(',')[1]), a = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+  const f = new File([a], 'mi-mes.png', { type: 'image/png' }); S.storyFile = f;
+  if (navigator.canShare?.({ files: [f] })) return navigator.share({ files: [f] }).catch(e => { if (e.name !== 'AbortError') showCard(u, { name: 'tu mes' }); });
+  showCard(u, { name: 'tu mes' });
+}
 /* ---------- playlists hechas por Claude ---------- */
 const MK = [{"name": "Patapim 2.0", "items": [["Ultima Cena", "Hades66", 0], ["LNMLDM", "Hades66", 0], ["YO QUIERO", "Hades66", 1], ["Lukeando", "Hades66", 1], ["Manhattan II", "Hades66", 0], ["OUVIOU", "Hades66", 0], ["Hablame de Dinero", "Hades66", 0], ["Tokicha", "J Castle", 0], ["Happy Monday (W Sound 10)", "W Sound", 0], ["444", "Yan Block", 1], ["9X19", "Slayter", 1], ["PACTO", "Jay Wheeler", 1], ["SETEADORA", "LAJA", 0], ["MAS QUE AMIGOS", "Blessd", 0], ["PALABRAS SOBRAN", "Blessd", 1], ["SRT", "Clarent", 0], ["BIENVENIDA", "Clarent", 0], ["Killa", "Bryant Myers", 0], ["McLaren", "YOVNGCHIMI", 0], ["TRAQUETO", "iZaak", 0], ["Casamigos", "Clarent", 0], ["Gra Gra Boom", "Clarent", 0], ["La de Bassy", "Clarent", 0], ["BABAYAGA", "Clarent", 0], ["Scat Pack", "Clarent", 0], ["NCAA", "Clarent", 0], ["Sport+ RMX", "Clarent", 1], ["ANTIOQUIA", "Blessd", 0], ["La Ruta", "Arcángel", 0], ["Baby Father 2.0", "YOVNGCHIMI", 0], ["Baby Glock", "YOVNGCHIMI", 0], ["TU$$I", "YOVNGCHIMI", 0], ["Glizzy Walk 2.5", "YOVNGCHIMI", 0], ["Baby Demon", "Anuel AA", 0], ["MODELITO", "Mora", 0], ["VVS4L", "Glizzy Gvng", 0], ["DIABLITA", "Myke Towers", 0], ["HELLCAT", "Eladio Carrión", 0], ["Kirby", "Conep", 0], ["VVS SWITCH", "Pressure 9X19", 1], ["QUIENES SON", "CDobleta", 0], ["2xLL", "JC Reyes", 0], ["MVLAN", "YOVNGCHIMI", 0], ["A 300", "JC Reyes", 0], ["BADGYAL", "SAIKO", 0], ["REMEDIO", "JC Reyes", 0], ["FLIPA", "JC Reyes", 0], ["STAR", "JC Reyes", 0], ["MUEVE ESE CULO", "JC Reyes", 0], ["BARRIO FINO", "JC Reyes", 0], ["TLX", "Luar La L", 0], ["OVER", "Luar La L", 0], ["Loka", "Luar La L", 0], ["Pieza Exhibición", "Luar La L", 0], ["Fuego Al ZAZA", "Luar La L", 0], ["Dame La Verde", "Luar La L", 0], ["Problema", "Dei V", 0], ["Baja y Sube", "Rokero", 0], ["BONNIE AND CLYDE", "iZaak", 1], ["YOGURCITO", "Blessd", 1], ["CLIMA", "Dei V", 0], ["Trending", "Dei V", 1], ["Quién Es Dei V?", "Dei V", 0], ["Martini", "Dei V", 0], ["Right Thru", "Dei V", 0], ["VVS", "Dei V", 0], ["Narcotics", "Dei V", 0], ["Single", "Dei V", 0], ["Te Capie", "Dei V", 0], ["$UELTA GATITA $UELTA", "Omar Courtz", 0], ["QUÉ LÍO", "Blessd", 0], ["JOKER", "Blessd", 0], ["URUS BLUE", "Blessd", 0], ["SORNERO", "Blessd", 0], ["MERO TOTE", "Blessd", 0], ["AGUA BENDITA", "Blessd", 0], ["NUEVA YORK", "Blessd", 0], ["CAPCANA COCOA", "Blessd", 0], ["BALCONCITO", "Blessd", 0], ["HO2", "FANTA ROSARIO", 0], ["5'3", "Yan Block", 0], ["Talento", "Yan Block", 0], ["111", "Yan Block", 0], ["18", "Yan Block", 0], ["Yo sé", "Yan Block", 0], ["666", "Yan Block", 0], ["secuestro", "Slayter", 0], ["Cri-Card", "Conep", 0], ["After", "Conep", 0], ["Contigo Na' Más", "Luar La L", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Ahora Me Llama", "Juhn", 1], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["La Ocasión", "De La Ghetto", 0], ["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Otra Mujer", "Ñengo Flow", 0], ["Acapella", "Bryant Myers", 0]]}, {"name": "SKTRT Old", "items": [["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Estamos Bien", "Bad Bunny", 0], ["La Ocasión", "De La Ghetto", 0], ["Me Acostumbré", "Arcángel", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Yeezy", "Anuel AA", 0], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Ahora Me Llama", "Juhn", 1], ["Acapella", "Bryant Myers", 0], ["Dentro de Ti", "Franco \"El Gorilla\"", 0], ["Ella Y Yo", "Pepe Quintana", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["Ella Te Las Va A Pegar", "Jon Z", 0], ["Otra Mujer", "Ñengo Flow", 0], ["Hoy", "Ñengo Flow", 0], ["Asalto", "Almighty", 0], ["Guerra", "Almighty", 0], ["Adderall", "Almighty", 0], ["Sólida", "Almighty", 0], ["Bryant Myers", "Bryant Myers", 0], ["Como Panas", "Bryant Myers", 0]]}];
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -376,7 +450,7 @@ const A = {
   async playlist(el) { const l = S.lists_.pl; if (l.ctx) await playCtx(l.ctx); else if (l.uris.length) await playUris(l.uris, l.uris[0]); go('#/player'); },
   queue() { sheet('<h2>A continuación</h2>' + (S.queue.length ? S.queue.slice(0, 15).map((t, i) => `<button class="opt" data-act="jump" data-n="${i + 1}" aria-label="Poner ${esc(t.name)}"><img src="${esc(cover(t, 64))}" alt=""><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span>${ic('play', 20)}</button>`).join('') : '<p>No hay nada en la cola.</p>')); },
   async jump(el) { const n = +el.dataset.n; shut(); shift(n); for (let i = 0; i < n; i++) { S.hold = Date.now() + 4000; await api('POST', '/me/player/next'); if (i < n - 1) await wait(280); } S.hold = 0; await wait(600); poll(true); },
-  more() { const t = S.p?.item; sheet(`<h2>${esc(t?.name || 'Opciones')}</h2>${(t?.artists || []).filter(a => a.id).slice(0, 3).map(a => `<button class="opt" data-act="artist" data-id="${esc(a.id)}" data-name="${esc(a.name)}">${ic('user')}Ir a ${esc(a.name)}</button>`).join('')}${t ? `<button class="opt" data-act="story">${ic('share')}Compartir en stories</button>` : ''}<button class="opt" data-act="devices">${ic('dev')}Dónde suena${S.p?.device ? ': ' + esc(S.p.device.name) : ''}</button>${t ? `<a class="opt" href="${esc(t.external_urls?.spotify || 'https://open.spotify.com')}" target="_blank" rel="noopener">${ic('out')}Abrir en Spotify</a>` : ''}<p class="ver">Resplandor · versión ${VER}</p>`); },
+  more() { const t = S.p?.item; sheet(`<h2>${esc(t?.name || 'Opciones')}</h2>${(t?.artists || []).filter(a => a.id).slice(0, 3).map(a => `<button class="opt" data-act="artist" data-id="${esc(a.id)}" data-name="${esc(a.name)}">${ic('user')}Ir a ${esc(a.name)}</button>`).join('')}${t ? `<button class="opt" data-act="story">${ic('share')}Compartir en stories</button>` : ''}<button class="opt" data-act="timer">${ic('clock')}Temporizador${S.sleep ? ': ' + sleepTxt() : ''}</button><button class="opt" data-act="coche">${ic('car')}Modo coche</button><button class="opt" data-act="devices">${ic('dev')}Dónde suena${S.p?.device ? ': ' + esc(S.p.device.name) : ''}</button>${t ? `<a class="opt" href="${esc(t.external_urls?.spotify || 'https://open.spotify.com')}" target="_blank" rel="noopener">${ic('out')}Abrir en Spotify</a>` : ''}<p class="ver">Resplandor · versión ${VER}</p>`); },
   account() { sheet(`<h2>${esc(S.me?.display_name || 'Tu cuenta')}</h2><button class="opt" data-act="devices">${ic('dev')}Dónde suena</button>${!S.demo && MK.some(p => !(store.get('mkdone') || {})[p.name]) ? `<button class="opt" data-act="mkLists">${ic('plus')}Crear Patapim 2.0 y SKTRT Old</button>` : ''}<button class="opt" data-act="logout">${ic('out')}${S.demo ? 'Salir de la demo' : 'Desconectar Spotify'}</button><p class="ver">Resplandor · versión ${VER}</p>`); },
   async devices() { const ds = (await get('/me/player/devices'))?.devices || []; sheet('<h2>Dónde suena</h2>' + ds.map(d => `<button class="opt" data-act="move" data-id="${esc(d.id)}" data-name="${esc(d.name)}" ${d.is_restricted ? 'disabled' : ''}>${ic(d.is_active ? 'check' : 'dev')}<span class="two"><b>${esc(d.name)}</b><i>${esc([TYPES[d.type] || d.type, d.is_active && 'sonando aquí', d.is_restricted && 'no se puede controlar'].filter(Boolean).join(' · '))}</i></span></button>`).join('') + '<p style="margin-top:12px">¿No sale el que buscas? Abre Spotify en ese dispositivo y vuelve a mirar.</p>'); },
   async move(el) { shut(); S.pick = el.dataset.id; await api('PUT', '/me/player', null, { device_ids: [el.dataset.id], play: S.p ? !!S.p.is_playing : true }); toast('Ahora suena en ' + el.dataset.name); setTimeout(() => poll(true), 900); },
@@ -394,6 +468,19 @@ const A = {
   range(el) { S.range = el.dataset.v; V.resumen(); },
   tab(el) { S.tab = el.dataset.v; V.biblioteca(); },
   async mkLists() { await makeLists(); },
+  async mQueue(el) { shut(); await cmd('POST', '/me/player/queue', { uri: el.dataset.uri }); toast('Añadida a la cola'); setTimeout(loadQueue, 700); },
+  async mLike(el) { shut(); const u = el.dataset.uri, v = !S.liked[u]; await api(v ? 'PUT' : 'DELETE', '/me/library', { uris: u }); S.liked[u] = v; paint(); toast(v ? 'Guardada en tus me gusta' : 'Quitada de tus me gusta'); },
+  async mShare(el) { shut(); const url = 'https://open.spotify.com/track/' + el.dataset.uri.split(':').pop(); try { if (navigator.share) await navigator.share({ url }); else { await navigator.clipboard.writeText(url); toast('Enlace copiado'); } } catch (e) { if (e.name !== 'AbortError') toast('No se ha podido compartir'); } },
+  async playCtx(el) { await playCtx(el.dataset.uri); },
+  monthCard,
+  timer() { sheet(`<h2>Temporizador</h2>${S.sleep ? `<p>Activo: ${sleepTxt()}</p>` : '<p>Pausa la música automáticamente. Funciona mientras Resplandor esté abierta.</p>'}${[15, 30, 45, 60].map(m => `<button class="opt" data-act="setTimer" data-m="${m}">${ic('clock')}${m} minutos</button>`).join('')}<button class="opt" data-act="setTimer" data-m="end">${ic('clock')}Al acabar esta canción</button>${S.sleep ? `<button class="opt" data-act="setTimer" data-m="off">${ic('x')}Quitar temporizador</button>` : ''}`); },
+  setTimer(el) { shut(); const m = el.dataset.m; if (m === 'off') { S.sleep = null; return toast('Temporizador quitado'); } if (m === 'end') { if (!S.p?.item) return toast('No suena nada ahora mismo.'); S.sleep = { uri: S.p.item.uri }; return toast('Se pausará al acabar la canción'); } S.sleep = { at: Date.now() + m * 60000 }; toast('Se pausará en ' + m + ' minutos'); },
+  coche() { shut(); go('#/coche'); },
+  dArt(el) { S.dArt = el.dataset.n; V.descubrir(); },
+  async plCheck() { const f = S.plAll; if (!f) return; sheet('<h2>Revisar playlist</h2><p>Mirando todas las canciones…</p>'); const all = await f(); const seen = {}, dup = [];
+    all.forEach(t => { const k = norm(t.name) + '|' + norm(t.artists?.[0]?.name); if (seen[k]) dup.push(t); else seen[k] = 1; });
+    const h = store.get('hist') || [], since = h.length ? h[0].t : Date.now(), days = Math.round((Date.now() - since) / 864e5), heard = new Set(h.map(x => x.u)), never = all.filter(t => !heard.has(t.uri));
+    sheet(`<h2>Revisar playlist</h2><p>${all.length} canciones. No se borra nada: tú decides en Spotify.</p><h3 style="margin:14px 0 6px">Repetidas (${dup.length})</h3>${dup.length ? dup.slice(0, 20).map(t => `<button class="opt" data-act="hsong" data-uri="${esc(t.uri)}"><img src="${esc(cover(t, 64))}" alt=""><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span></button>`).join('') : '<p>Ninguna repetida.</p>'}<h3 style="margin:14px 0 6px">Sin escuchar ${days >= 1 ? `en ${days} días` : 'todavía'} (${never.length})</h3>${days < 14 ? '<p>Resplandor lleva poco tiempo apuntando lo que escuchas, así que esta lista aún no es fiable.</p>' : ''}${never.slice(0, 20).map(t => `<button class="opt" data-act="hsong" data-uri="${esc(t.uri)}"><img src="${esc(cover(t, 64))}" alt=""><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span></button>`).join('')}`); },
   toArtist() { const a = S.p?.item?.artists?.find(x => x.id); if (a) go('#/artista/' + encodeURIComponent(a.id)); },
   artist(el) { shut(); if (el.dataset.id && el.dataset.id !== 'undefined') return go('#/artista/' + encodeURIComponent(el.dataset.id)); S.q = el.dataset.name; if (location.hash === '#/buscar') V.buscar(); else go('#/buscar'); },
   async copy() { try { await navigator.clipboard.writeText(REDIRECT); toast('Copiada'); } catch { toast('Mantén pulsada la dirección para copiarla'); } },
@@ -461,6 +548,7 @@ function tick() {
 document.addEventListener('input', e => {
   const i = e.target;
   if (i.closest('#seek')) { seekBusy = true; $('#seek').style.setProperty('--v', i.value + '%'); $('#cur').textContent = mmss(S.p.item.duration_ms * i.value / 100); }
+  if (i.name === 'pf') { const q = norm(i.value); clearTimeout(findT); findT = setTimeout(async () => { if (q) await S.plAll?.(); $$('#pl .song').forEach(r => { const t = S.tm[r.dataset.uri]; r.hidden = !!q && !norm(t?.name + ' ' + who(t)).includes(q); }); }, 250); }
   if (i.name === 'q') { S.q = i.value; clearTimeout(findT); findT = setTimeout(find, 350); }
 });
 document.addEventListener('change', async e => {
@@ -510,7 +598,7 @@ function show(html, tab, mode = '') {
   $$('.dock a').forEach(a => a.dataset.t === tab ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
   bubbles(v); paint(); return vid;
 }
-const song = (t, list, pos) => `<div class="song" data-uri="${esc(t.uri)}"><button data-act="song" data-list="${list}" data-uri="${esc(t.uri)}" aria-label="Poner ${esc(t.name)}">${pos ? `<span class="pos">${pos}</span>` : ''}<img src="${esc(cover(t, 64))}" alt="" loading="lazy"><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span></button>${btn('add', 'Añadir a la cola ' + esc(t.name), ic('plus', 20), 'b', `data-uri="${esc(t.uri)}"`)}</div>`;
+const song = (t, list, pos) => (S.tm[t.uri] = t, `<div class="song" data-uri="${esc(t.uri)}"><button data-act="song" data-list="${list}" data-uri="${esc(t.uri)}" aria-label="Poner ${esc(t.name)}">${pos ? `<span class="pos">${pos}</span>` : ''}<img src="${esc(cover(t, 64))}" alt="" loading="lazy"><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span></button>${btn('add', 'Añadir a la cola ' + esc(t.name), ic('plus', 20), 'b', `data-uri="${esc(t.uri)}"`)}</div>`);
 const songs = (ts, list, ctx, num) => { S.lists_[list] = { ctx, uris: ts.map(t => t.uri) }; return ts.map((t, i) => song(t, list, num && i + 1)).join(''); };
 const LOAD = '<div class="load"></div>'.repeat(3);
 const fail = e => `<p class="msg">${e instanceof TypeError ? 'Sin conexión. Comprueba internet y vuelve a entrar.' : 'Spotify no ha respondido: ' + esc(e.message)}</p>`;
@@ -540,7 +628,7 @@ const V = {
     const h = new Date().getHours(), hi = h >= 6 && h < 13 ? 'Buenos días' : h >= 13 && h < 20 ? 'Buenas tardes' : 'Buenas noches';
     const nm = (S.me?.display_name || '').split(' ')[0];
     const id = show(`${waves()}<div class="hello"><p>${hi}${nm ? ', ' + esc(nm) : ''}</p><h1>¿Qué quieres<br>escuchar?</h1></div><a class="field g" href="#/buscar">${ic('search', 23)}Canción o artista</a><div class="row2"><h2>Tus playlists</h2><a href="#/biblioteca">Ver todas</a></div><div id="car">${LOAD}</div>${extras()}`, '');
-    fill('#mixes', id, mixRow);
+    fill('#mixes', id, mixRow); fill('#recent', id, recentRow);
     if (await fill('#car', id, async () => { const cnt = {}; (store.get('hist') || []).forEach(x => { if (x.c) { const k = /collection$/.test(x.c) ? 'megusta' : x.c.split(':').pop(); cnt[k] = (cnt[k] || 0) + 1; } }); const l = [LIKED, ...await playlists()].map((p, i) => ({ p, i })).sort((a, b) => (cnt[b.p.id] || 0) - (cnt[a.p.id] || 0) || a.i - b.i).map(x => x.p).slice(0, 12); return `<div class="car snap" role="group" aria-label="Playlists">${l.map(p => `<button data-id="${esc(p.id)}" aria-label="${esc(p.name)}"><span class="slab"><img src="${esc(pic(p.images, 300))}" alt="" draggable="false"></span><em>${esc(p.name)}</em></button>`).join('')}</div><div class="dots" aria-hidden="true">${l.map(() => '<i></i>').join('')}</div>`; })) carousel();
   },
   async buscar() {
@@ -553,7 +641,7 @@ const V = {
   },
   async playlist(pid) {
     const liked = pid === 'megusta'; S.lists_.pl = { uris: [] };
-    const id = show(`<div class="haze"></div><div class="phead" id="ph"></div><div style="position:absolute;top:var(--top);left:16px;right:16px;display:flex;justify-content:space-between"><a class="b" href="#/biblioteca" aria-label="Volver a la biblioteca">${ic('back')}</a></div><div class="pinfo"><div class="two"><h1 id="pn" style="font-size:30px;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px"></h1><i id="ps" style="font-size:16px"></i></div>${shuf()}<button class="orb" style="width:72px;height:72px" data-act="playlist" aria-label="Reproducir la playlist">${ic('play', 32)}</button></div><div class="list g" id="pl">${LOAD}</div>`, 'biblioteca');
+    const id = show(`<div class="haze"></div><div class="phead" id="ph"></div><div style="position:absolute;top:var(--top);left:16px;right:16px;display:flex;justify-content:space-between"><a class="b" href="#/biblioteca" aria-label="Volver a la biblioteca">${ic('back')}</a></div><div class="pinfo"><div class="two"><h1 id="pn" style="font-size:30px;overflow:hidden;text-overflow:ellipsis;padding-bottom:3px"></h1><i id="ps" style="font-size:16px"></i></div>${shuf()}<button class="orb" style="width:72px;height:72px" data-act="playlist" aria-label="Reproducir la playlist">${ic('play', 32)}</button></div><div style="display:flex;gap:10px;margin:0 0 12px"><label class="field g" style="flex:1;margin:0">${ic('search', 20)}<input type="search" name="pf" placeholder="Buscar en la playlist" aria-label="Buscar en la playlist" autocomplete="off"></label>${btn('plCheck', 'Revisar playlist', ic('more'), 'b', 'style="width:56px;height:56px;flex:none"')}</div><div class="list g" id="pl">${LOAD}</div>`, 'biblioteca');
     let all = [], ctx = null, off = 0, more = true, busy = false, first = true;
     const page = async () => {
       if (busy || !more) return; busy = true;
@@ -566,6 +654,7 @@ const V = {
         if (!all.length && !more) el.innerHTML = '<p class="msg">Esta playlist está vacía.</p>'; paint();
       } catch (e) { more = false; if (id === vid && first) $('#pl').innerHTML = e.status === 403 || e.status === 404 ? '<p class="msg">Spotify no deja ver las canciones de esta playlist desde otras apps, pero sí puedes reproducirla.</p>' : fail(e); } finally { busy = false; }
     };
+    S.plAll = async () => { while (more && id === vid) { if (busy) await wait(150); else await page(); } return all; };
     const head = p => { $('#pn').textContent = p.name; $('#pn').style.whiteSpace = 'nowrap'; };
     if (liked) { head(LIKED); $('#ps').textContent = 'Tus canciones guardadas'; }
     else { const p = (S.lists || []).find(x => x.id === pid) || await get('/playlists/' + encodeURIComponent(pid)).catch(() => null); if (id !== vid) return; if (p) { ctx = p.uri; S.lists_.pl.ctx = ctx; head(p); const n = p.items?.total ?? p.tracks?.total; $('#ps').textContent = n == null ? '' : n + (n === 1 ? ' canción' : ' canciones'); all.img = pic(p.images, 300); } }
@@ -578,7 +667,7 @@ const V = {
   async resumen() {
     const R = [['short_term', '1 mes'], ['medium_term', '6 meses'], ['long_term', '1 año']];
     const id = show(`<div class="haze"></div><div class="head"><h1>Lo que más<br>escuchas</h1></div><div class="seg g">${R.map(([v, t]) => `<button data-act="range" data-v="${v}" aria-pressed="${S.range === v}">${t}</button>`).join('')}</div><div id="bubs" class="field5"></div><h2>Canciones</h2><div class="list g" id="top">${LOAD}</div><div id="extra"></div>`, 'resumen');
-    fill('#extra', id, weekStats);
+    fill('#extra', id, async () => (await weekStats()) + monthHtml());
     const P = [[0, 4, 48], [56, 0, 34], [62, 47, 30], [7, 63, 26], [38, 66, 22]];
     fill('#bubs', id, async () => { const l = (await get('/me/top/artists', { limit: 5, time_range: S.range }))?.items || []; return l.length ? l.map((a, i) => `<button class="f${i % 3}" data-act="artist" data-id="${esc(a.id)}" data-name="${esc(a.name)}" aria-label="Número ${i + 1}, ${esc(a.name)}" style="left:${P[i][0]}%;top:${P[i][1]}%;width:${P[i][2]}%">${bub(a.images)}<span class="name" style="font-size:${i ? 15 : 18}px">${esc(a.name)}</span></button>`).join('') : '<p class="msg">Aún no hay datos de este periodo.</p>'; });
     fill('#top', id, async () => { const l = (await get('/me/top/tracks', { limit: 20, time_range: S.range }))?.items || []; return l.length ? songs(l, 'top', null, true) : '<p class="msg">Aún no hay datos de este periodo.</p>'; });
@@ -617,14 +706,24 @@ const V = {
       V.lista(name, `Tus favoritas, sus más escuchadas y su música · ${l.length} canciones`, l, 'Mix ' + name);
     } catch (e) { if (id === vid) $('#view').innerHTML = fail(e); }
   },
+  coche() {
+    show(`<div class="pl coche"><div class="ptop"><button class="b" data-act="close" aria-label="Salir del modo coche">${ic('down')}</button><b style="font-size:17px">Modo coche</b><span style="width:56px"></span></div>
+<div id="nada" class="msg" style="margin:auto 0" hidden><h1 style="color:#fff">No suena nada</h1></div>
+<div id="hay" style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:28px"><div class="stack" hidden></div><div class="tit" style="text-align:center"><h1 style="font-size:40px"></h1><p data-act="toArtist" style="font-size:22px"></p></div>
+<div class="cbig">${btn('back', 'Anterior', ic('prev', 44))}<button class="orb" style="width:132px;height:132px" data-act="toggle" data-s="56"></button>${btn('next', 'Siguiente', ic('next', 44))}</div>
+<div class="cbig">${btn('like', 'Me gusta', heart())}${btn('queue', 'Ver la cola', ic('queue', 30))}</div></div>
+<div class="next" hidden><img alt=""><b></b></div><div class="prog" hidden><div id="seek"><input type="range"></div><span id="cur"></span><span id="tot"></span></div><b id="devn" hidden></b></div>`, '', 'full');
+    gestures($('.pl')); paint();
+  },
   async hora() {
     const { days } = hourMix(), p = parte(); let { l } = hourMix();
     if (l.length < 50) { show('<p class="msg" style="margin-top:30vh">Preparando tu mix…</p>', ''); const id = vid; try { const ms = await mixes(), names = new Set(l.flatMap(t => t.artists.map(a => a.name))), all = ms.flatMap(m => m.tracks), r = seeded(new Date().toDateString() + p); l = uniq([...l, ...shuffle(all.filter(t => t.artists?.some(a => names.has(a.name))), r), ...shuffle(all, r)]).slice(0, 60); } catch {} if (id !== vid) return; }
     V.lista('Tu mix de la ' + p, days < 7 ? `Aprendiendo tus horas: llevo ${days} ${days === 1 ? 'día' : 'días'}. Mejora con el uso.` : 'Lo que sueles poner a esta hora.', l, 'Mix de la ' + p);
   },
   async descubrir() {
-    const id = show(`<div class="disc"><div class="ptop"><a class="b" href="#/" aria-label="Cerrar">${ic('down')}</a><div style="flex:1;text-align:center;font-size:17px;font-weight:600">Descubrir</div><span id="dn" style="width:76px;text-align:right;font-size:13px;color:var(--soft)"></span></div><div id="dz" class="dcard"><p class="msg">Buscando canciones nuevas…</p></div><div class="prog" id="dprog" hidden><div class="rng" id="seek"><i></i><u></u><input type="range" min="0" max="100" step="0.1" aria-label="Progreso de la canción"></div><div><span id="cur">0:00</span><span id="tot"></span></div></div><div class="dbtn" id="db" hidden>${btn('dNo', 'Pasar', ic('x', 26))}${btn('dYes', 'Guardar en me gusta', heart())}<button class="orb" style="width:78px;height:78px" data-act="dPlay" aria-label="Escuchar">${ic('play', 32)}</button>${btn('dQ', 'Añadir a la cola', ic('plus', 24))}${btn('dList', 'Añadir a una playlist', ic('queue', 24))}</div><p class="msg" style="padding:4px 0 0;font-size:14px">Desliza a la derecha para guardar y a la izquierda para pasar</p></div>`, '', 'full');
-    let pool; try { const seen = new Set(store.get('dseen') || []); pool = shuffle(uniq((await mixes()).flatMap(m => m.fresh || [])).filter(t => !seen.has(t.uri)), Math.random); } catch (e) { if (id === vid) $('#dz').innerHTML = fail(e); return; }
+    const id = show(`<div class="disc"><div class="ptop"><a class="b" href="#/" aria-label="Cerrar">${ic('down')}</a><div style="flex:1;text-align:center;font-size:17px;font-weight:600">Descubrir</div><span id="dn" style="width:76px;text-align:right;font-size:13px;color:var(--soft)"></span></div><div id="dchips" class="chips"></div><div id="dz" class="dcard"><p class="msg">Buscando canciones nuevas…</p></div><div class="prog" id="dprog" hidden><div class="rng" id="seek"><i></i><u></u><input type="range" min="0" max="100" step="0.1" aria-label="Progreso de la canción"></div><div><span id="cur">0:00</span><span id="tot"></span></div></div><div class="dbtn" id="db" hidden>${btn('dNo', 'Pasar', ic('x', 26))}${btn('dYes', 'Guardar en me gusta', heart())}<button class="orb" style="width:78px;height:78px" data-act="dPlay" aria-label="Escuchar">${ic('play', 32)}</button>${btn('dQ', 'Añadir a la cola', ic('plus', 24))}${btn('dList', 'Añadir a una playlist', ic('queue', 24))}</div><p class="msg" style="padding:4px 0 0;font-size:14px">Desliza a la derecha para guardar y a la izquierda para pasar</p></div>`, '', 'full');
+    let pool, ms; try { const seen = new Set(store.get('dseen') || []); ms = await mixes(); pool = shuffle(uniq(ms.filter(m => !S.dArt || m.artist === S.dArt).flatMap(m => m.fresh || [])).filter(t => !seen.has(t.uri)), Math.random); } catch (e) { if (id === vid) $('#dz').innerHTML = fail(e); return; }
+    if (id === vid && $('#dchips')) $('#dchips').innerHTML = ['', ...ms.map(m => m.artist)].map(n => `<button data-act="dArt" data-n="${esc(n)}" aria-pressed="${S.dArt === n}">${n ? esc(n) : 'Todos'}</button>`).join('');
     if (id !== vid) return; S.dq = pool; S.dAuto = false; swipe($('#dz')); dNext();
   },
   conectar() {
@@ -700,6 +799,7 @@ const heads = cs => cs.map((c, i) => `<div class="slab" style="transform:transla
 function extras() {
   const hm = hourMix();
   return (hm.l.length >= 3 ? `<h2>Para ahora</h2><a class="card g" href="#/hora"><span class="slab"><img src="${esc(cover(hm.l[0], 300))}" alt=""></span><span class="two"><b>Tu mix de la ${parte()}</b><i>Lo que sueles poner a esta hora</i></span>${ic('play', 24)}</a>` : '')
+    + `<h2>Volver a escuchar</h2><div class="row" id="recent">${'<div class="load" style="width:150px;height:150px;flex:none;margin:0"></div>'.repeat(3)}</div>`
     + `<h2>Tus mixes</h2><div class="row" id="mixes">${'<div class="load" style="width:150px;height:150px;flex:none;margin:0"></div>'.repeat(3)}</div>`
     + `<a class="card g" href="#/descubrir" style="margin-top:22px"><span class="orb" style="width:72px;height:72px;margin:6px">${ic('spark', 30)}</span><span class="two"><b>Descubrir</b><i>Canciones nuevas de tus artistas, una a una</i></span>${ic('play', 24)}</a>`;
 }
@@ -807,7 +907,7 @@ async function start() {
 }
 let last = 0, lastHist = Date.now();
 setInterval(() => {
-  if (document.hidden || (!S.demo && !store.get('tok'))) return; tick();
+  if (document.hidden || (!S.demo && !store.get('tok'))) return; tick(); sleepCheck();
   const every = location.hash === '#/player' ? 5000 : S.p?.is_playing ? 10000 : 20000;
   if (Date.now() - last > every) { last = Date.now(); poll(); }
   if (Date.now() - lastHist > 600000) { lastHist = Date.now(); syncHist(); }
