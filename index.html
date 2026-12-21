@@ -245,7 +245,7 @@ function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('o
 function sheet(html) { const d = $('dialog'); d.innerHTML = html; if (!d.open) d.showModal(); }
 const shut = () => $('dialog').open && $('dialog').close();
 function explain(e) {
-  if (e.reason === 'NO_ACTIVE_DEVICE') return sheet('<h2>Abre Spotify un momento</h2><p>Para sonar en este iPhone, Spotify tiene que estar abierto. Ábrelo, dale a cualquier canción y vuelve aquí.</p><a class="cta orb" href="spotify:" data-act="shut">Abrir Spotify</a>');
+  if (e.reason === 'NO_ACTIVE_DEVICE') return sheet('<h2>Abre Spotify un momento</h2><p>Para sonar en este iPhone, la app de Spotify tiene que estar abierta en el móvil. Ábrela un momento y vuelve aquí: la música sonará en el móvil (o en tus auriculares Bluetooth si están conectados).</p><a class="cta orb" href="spotify:" data-act="shut">Abrir Spotify</a>');
   if (e.reason === 'PREMIUM_REQUIRED') return toast('Spotify pide Premium para controlar la música.');
   if (e.reason === 'QUOTA_EXCEEDED') return toast('Has llegado al límite de peticiones de Spotify. Prueba más tarde.');
   if (e.status === 429) return toast('Demasiadas peticiones seguidas. Espera un poco.');
@@ -278,16 +278,31 @@ async function checkLike(t) {
   if (!t || t.type === 'episode' || t.uri in S.liked) return;
   try { S.liked[t.uri] = !!(await get('/me/library/contains', { uris: t.uri }))?.[0]; paint(); } catch {}
 }
+async function phone() {
+  const ds = ((await get('/me/player/devices'))?.devices || []).filter(d => d.id && !d.is_restricted);
+  if (S.pick) { const d = ds.find(x => x.id === S.pick); if (d) return d; }
+  const mob = ds.filter(x => x.type === 'Smartphone'), saved = store.get('phone');
+  const d = mob.find(x => x.id === saved) || mob.find(x => /iphone/i.test(x.name)) || mob[0];
+  if (d) store.set('phone', d.id);
+  return d;
+}
 async function cmd(method, path, q, body) {
   S.hold = Date.now() + 1200; seq++;
-  try { await api(method, path, q, body); }
-  catch (e) {
-    if (e.reason !== 'NO_ACTIVE_DEVICE' && e.status !== 404) { S.hold = 0; poll(); throw e; }
-    const ds = ((await get('/me/player/devices'))?.devices || []).filter(d => d.id && !d.is_restricted);
-    const d = ds.find(x => x.is_active) || ds.find(x => x.type === 'Smartphone') || ds[0];
-    if (!d) { S.hold = 0; throw Object.assign(new Error('Sin dispositivo'), { reason: 'NO_ACTIVE_DEVICE' }); }
-    await api(method, path, { ...q, device_id: d.id }, body);
-  }
+  try {
+    if (path === '/me/player/play') {
+      const d = await phone();
+      if (!d) throw Object.assign(new Error('Sin móvil'), { reason: 'NO_ACTIVE_DEVICE' });
+      await api(method, path, { ...q, device_id: d.id }, body);
+    } else {
+      try { await api(method, path, q, body); }
+      catch (e) {
+        if (e.reason !== 'NO_ACTIVE_DEVICE' && e.status !== 404) throw e;
+        const d = await phone();
+        if (!d) throw Object.assign(new Error('Sin móvil'), { reason: 'NO_ACTIVE_DEVICE' });
+        await api(method, path, { ...q, device_id: d.id }, body);
+      }
+    }
+  } catch (e) { S.hold = 0; poll(); throw e; }
   setTimeout(() => { S.hold = 0; poll(true); }, 900);
 }
 const TYPES = { Smartphone: 'Móvil', Computer: 'Ordenador', Speaker: 'Altavoz', TV: 'Tele', CastVideo: 'Chromecast', CastAudio: 'Chromecast', Tablet: 'Tablet', Automobile: 'Coche', GameConsole: 'Consola', AVR: 'Equipo de sonido', STB: 'Descodificador', AudioDongle: 'Adaptador' };
@@ -309,7 +324,7 @@ const A = {
   more() { const t = S.p?.item; sheet(`<h2>${esc(t?.name || 'Opciones')}</h2>${t ? `<button class="opt" data-act="story">${ic('share')}Compartir en stories</button>` : ''}<button class="opt" data-act="devices">${ic('dev')}Dónde suena${S.p?.device ? ': ' + esc(S.p.device.name) : ''}</button>${t ? `<a class="opt" href="${esc(t.external_urls?.spotify || 'https://open.spotify.com')}" target="_blank" rel="noopener">${ic('out')}Abrir en Spotify</a>` : ''}`); },
   account() { sheet(`<h2>${esc(S.me?.display_name || 'Tu cuenta')}</h2><button class="opt" data-act="devices">${ic('dev')}Dónde suena</button><button class="opt" data-act="logout">${ic('out')}${S.demo ? 'Salir de la demo' : 'Desconectar Spotify'}</button>`); },
   async devices() { const ds = (await get('/me/player/devices'))?.devices || []; sheet('<h2>Dónde suena</h2>' + ds.map(d => `<button class="opt" data-act="move" data-id="${esc(d.id)}" data-name="${esc(d.name)}" ${d.is_restricted ? 'disabled' : ''}>${ic(d.is_active ? 'check' : 'dev')}<span class="two"><b>${esc(d.name)}</b><i>${esc([TYPES[d.type] || d.type, d.is_active && 'sonando aquí', d.is_restricted && 'no se puede controlar'].filter(Boolean).join(' · '))}</i></span></button>`).join('') + '<p style="margin-top:12px">¿No sale el que buscas? Abre Spotify en ese dispositivo y vuelve a mirar.</p>'); },
-  async move(el) { shut(); await api('PUT', '/me/player', null, { device_ids: [el.dataset.id], play: S.p ? !!S.p.is_playing : true }); toast('Ahora suena en ' + el.dataset.name); setTimeout(() => poll(true), 900); },
+  async move(el) { shut(); S.pick = el.dataset.id; await api('PUT', '/me/player', null, { device_ids: [el.dataset.id], play: S.p ? !!S.p.is_playing : true }); toast('Ahora suena en ' + el.dataset.name); setTimeout(() => poll(true), 900); },
   hsong(el) { return playUris([el.dataset.uri], el.dataset.uri); },
   async saveMix() { const name = S.saveName + ' · ' + new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short' }); const p = await api('POST', '/me/playlists', null, { name, public: false, description: 'Hecha con Resplandor' }); for (let i = 0; i < S.saveUris.length; i += 100) await api('POST', `/playlists/${encodeURIComponent(p.id)}/items`, null, { uris: S.saveUris.slice(i, i + 100) }); S.lists = null; toast('Guardada en tu biblioteca: ' + name); },
   async dPlay() { const t = S.dq?.[0]; if (!t) return; if (S.p?.item?.uri === t.uri) return A.toggle(); S.dAuto = true; await playUris([t.uri], t.uri); },
@@ -744,7 +759,7 @@ async function demo(m, path, q, body) {
   if (path === '/me') return { id: 'demo', display_name: 'Xavi' };
   if (path === '/me/player' && m === 'GET') return { item: D.T[s.i], is_playing: s.on, progress_ms: ms(), shuffle_state: s.sh, device: { id: 'x', name: 'Demo', volume_percent: s.vol, supports_volume: true } };
   if (path === '/me/player/queue') { if (m === 'POST') { s.extra.push(D.T.find(t => t.uri === q.uri)); return null; } return { queue: [...s.extra, ...[1, 2, 3, 4, 5].map(k => D.T[(s.i + k) % n])] }; }
-  if (path === '/me/player/devices') return { devices: [{ id: 'x', name: 'Demo', is_active: true }] };
+  if (path === '/me/player/devices') return { devices: [{ id: 'x', name: 'iPhone (demo)', type: 'Smartphone', is_active: true }] };
   if (path === '/me/player/next') { const e = s.extra.shift(); set(e ? D.T.indexOf(e) : s.i + 1); s.on = true; }
   if (path === '/me/player/previous') set(s.i - 1);
   if (path === '/me/player/pause') { s.ms = ms(); s.on = false; }
