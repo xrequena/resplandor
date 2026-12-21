@@ -14,7 +14,7 @@ with sync_playwright() as p:
     r=g.locator('#pl .song').first.bounding_box(); g.mouse.move(r['x']+100,r['y']+30); g.mouse.down(); g.wait_for_timeout(650); g.mouse.up(); g.wait_for_timeout(300)
     print('menu', g.locator('dialog .opt').all_text_contents(), 'played?', [l for l in f.log if l[2]=='/me/player/play'])
     g.click('dialog [data-act=mQueue]'); g.wait_for_timeout(500); print(g.inner_text('#toast'))
-    g.click('[data-act=plCheck]'); g.wait_for_timeout(1200); print(g.inner_text('dialog')[:160].replace('\n',' | ')); g.keyboard.press('Escape')
+    g.click('[data-act=plMenu]'); g.click('dialog [data-act=plCheck]'); g.wait_for_timeout(1200); print(g.inner_text('dialog')[:160].replace('\n',' | ')); g.keyboard.press('Escape')
     g.click('[data-act=playlist]'); g.wait_for_timeout(1500)
     g.click('[data-act=more]'); g.wait_for_timeout(300); print(g.locator('dialog .opt').all_text_contents())
     g.click('dialog [data-act=timer]'); g.wait_for_timeout(300); g.click('dialog [data-m=end]'); g.wait_for_timeout(300); print(g.inner_text('#toast'))
