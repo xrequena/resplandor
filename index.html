@@ -109,11 +109,15 @@ dialog h2{margin:0 10px 10px}dialog p{margin:0 10px 8px;font-size:16px;line-heig
 .tit,.dcard .tit{width:100%;overflow:hidden}.tit p,.tit h1{max-width:100%}.dcard .tit h1,.dcard .tit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .pinfo .two h1{display:block}#view{overflow-x:hidden}
 #foot{grid-template-columns:minmax(0,1fr)}#mini,#foot .bar,.dock{min-width:0}
+
+.pl{touch-action:none}
+.pl img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;pointer-events:none}.pl{-webkit-user-select:none;user-select:none}
 </style></head><body>
 <div id="app"><div class="glow" aria-hidden="true"></div><main id="view"></main>
 <footer id="foot"><div id="mini" class="g" hidden><a href="#/player" aria-label="Abrir el reproductor"><img alt=""><span class="two"><b></b><i></i></span></a><button class="b" data-act="devices" aria-label="Cambiar dónde suena" style="width:44px;height:44px"></button><button class="orb" style="width:50px;height:50px" data-act="toggle" data-s="22"></button></div><div class="bar"><nav class="dock g" aria-label="Secciones"></nav></div></footer>
 <div id="toast" class="g" role="status"></div></div><dialog aria-label="Panel"></dialog>
 <script>'use strict';
+const VER = '22 dic · gestos';
 const API = 'https://api.spotify.com/v1', AUTH = 'https://accounts.spotify.com';
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-top-read user-library-read user-library-modify playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -126,7 +130,7 @@ const store = {
   set(k, v) { mem[k] = v; try { localStorage.setItem('rsp_' + k, JSON.stringify(v)); } catch {} },
   del(k) { delete mem[k]; try { localStorage.removeItem('rsp_' + k); } catch {} }
 };
-const S = { demo: false, me: null, p: null, queue: [], liked: {}, lists: null, range: 'short_term', tab: 'pl', q: '', lists_: {}, hold: 0, blocked: 0 };
+const S = { demo: false, me: null, p: null, queue: [], liked: {}, lists: null, range: 'short_term', tab: 'pl', q: '', lists_: {}, hold: 0, blocked: 0, back: [], lastT: null, backIn: 0 };
 
 /* ---------- iconos ---------- */
 const LINE = { home: 'M4 11l8-7 8 7v9h-5v-6H9v6H4z', search: 'M11 4a7 7 0 1 0 0 14a7 7 0 1 0 0-14M16 16l5 5', lib: 'M4 5v14M9 5v14M14 5l5 14', stats: 'M5 20v-7M12 20V5M19 20v-11', down: 'M6 9l6 6 6-6', back: 'M15 6l-6 6 6 6', more: 'M5 12h.01M12 12h.01M19 12h.01', queue: 'M4 6h16M4 12h16M4 18h9', plus: 'M12 5v14M5 12h14', check: 'M5 12l5 5 9-10', shuffle: 'M3 7h4l10 10h4M3 17h4l3-3M14 10l3-3h4M18 4l3 3-3 3M18 14l3 3-3 3', vol: 'M4 9v6h4l5 4V5L8 9zM17 9a4 4 0 0 1 0 6', dev: 'M4 5h16v11H4zM9 20h6', out: 'M14 5h5v5M19 5l-9 9M10 6H5v13h13v-5', share: 'M12 15V3M8 7l4-4 4 4M5 12v8h14v-8', x: 'M6 6l12 12M18 6L6 18', spark: 'M12 3l2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2z' };
@@ -201,6 +205,38 @@ const get = (p, q) => api('GET', p, q);
 
 function fitH() { const sa = navigator.standalone || matchMedia('(display-mode: standalone)').matches, port = innerHeight >= innerWidth; const h = sa && port ? Math.max(innerHeight, screen.height) : innerHeight; document.documentElement.style.setProperty('--vh', h + 'px'); }
 fitH(); addEventListener('resize', fitH); addEventListener('orientationchange', () => setTimeout(fitH, 300));
+
+/* ---------- gestos del reproductor ---------- */
+function gestures(root) {
+  let x0 = null, y0 = 0, dx = 0, dy = 0, mode = null, pid, moved = false;
+  const st = () => $('.stack', root);
+  root.addEventListener('pointerdown', e => { if (e.target.closest('#seek,input,dialog')) return; x0 = e.clientX; y0 = e.clientY; dx = dy = 0; mode = null; pid = e.pointerId; moved = false; });
+  root.addEventListener('pointermove', e => {
+    if (x0 === null || e.pointerId !== pid) return; dx = e.clientX - x0; dy = e.clientY - y0;
+    if (!mode) {
+      if (Math.abs(dx) > 12 && Math.abs(dx) > Math.abs(dy) * 1.2 && $('#hay') && !$('#hay').hidden) mode = 'h';
+      else if (dy > 12 && dy > Math.abs(dx) * 1.2) mode = 'v'; else return;
+      moved = true; try { root.setPointerCapture(pid); } catch {} root.style.transition = 'none'; if (st()) st().style.transition = 'none';
+    }
+    if (mode === 'v') { root.style.transform = `translateY(${Math.max(0, dy)}px)`; root.style.opacity = 1 - Math.min(.5, dy / 900); }
+    if (mode === 'h' && st()) st().style.transform = `translateX(${dx * .45}px)`;
+  });
+  const end = () => {
+    if (x0 === null) return; x0 = null;
+    if (mode === 'v') {
+      root.style.transition = 'transform .28s cubic-bezier(.2,.9,.25,1),opacity .28s';
+      if (dy > 110) { root.style.transform = 'translateY(100%)'; root.style.opacity = 0; setTimeout(A.close, 240); }
+      else { root.style.transform = ''; root.style.opacity = ''; }
+    }
+    if (mode === 'h' && st()) {
+      st().style.transition = 'transform .3s cubic-bezier(.2,.9,.25,1)'; st().style.transform = '';
+      if (dx < -70) A.next().catch(explain); else if (dx > 70) A.back().catch(explain);
+    }
+    mode = null;
+  };
+  root.addEventListener('pointerup', end); root.addEventListener('pointercancel', end);
+  root.addEventListener('click', e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
+}
 /* ---------- playlists hechas por Claude ---------- */
 const MK = [{"name": "Patapim 2.0", "items": [["Ultima Cena", "Hades66", 0], ["LNMLDM", "Hades66", 0], ["YO QUIERO", "Hades66", 1], ["Lukeando", "Hades66", 1], ["Manhattan II", "Hades66", 0], ["OUVIOU", "Hades66", 0], ["Hablame de Dinero", "Hades66", 0], ["Tokicha", "J Castle", 0], ["Happy Monday (W Sound 10)", "W Sound", 0], ["444", "Yan Block", 1], ["9X19", "Slayter", 1], ["PACTO", "Jay Wheeler", 1], ["SETEADORA", "LAJA", 0], ["MAS QUE AMIGOS", "Blessd", 0], ["PALABRAS SOBRAN", "Blessd", 1], ["SRT", "Clarent", 0], ["BIENVENIDA", "Clarent", 0], ["Killa", "Bryant Myers", 0], ["McLaren", "YOVNGCHIMI", 0], ["TRAQUETO", "iZaak", 0], ["Casamigos", "Clarent", 0], ["Gra Gra Boom", "Clarent", 0], ["La de Bassy", "Clarent", 0], ["BABAYAGA", "Clarent", 0], ["Scat Pack", "Clarent", 0], ["NCAA", "Clarent", 0], ["Sport+ RMX", "Clarent", 1], ["ANTIOQUIA", "Blessd", 0], ["La Ruta", "Arcángel", 0], ["Baby Father 2.0", "YOVNGCHIMI", 0], ["Baby Glock", "YOVNGCHIMI", 0], ["TU$$I", "YOVNGCHIMI", 0], ["Glizzy Walk 2.5", "YOVNGCHIMI", 0], ["Baby Demon", "Anuel AA", 0], ["MODELITO", "Mora", 0], ["VVS4L", "Glizzy Gvng", 0], ["DIABLITA", "Myke Towers", 0], ["HELLCAT", "Eladio Carrión", 0], ["Kirby", "Conep", 0], ["VVS SWITCH", "Pressure 9X19", 1], ["QUIENES SON", "CDobleta", 0], ["2xLL", "JC Reyes", 0], ["MVLAN", "YOVNGCHIMI", 0], ["A 300", "JC Reyes", 0], ["BADGYAL", "SAIKO", 0], ["REMEDIO", "JC Reyes", 0], ["FLIPA", "JC Reyes", 0], ["STAR", "JC Reyes", 0], ["MUEVE ESE CULO", "JC Reyes", 0], ["BARRIO FINO", "JC Reyes", 0], ["TLX", "Luar La L", 0], ["OVER", "Luar La L", 0], ["Loka", "Luar La L", 0], ["Pieza Exhibición", "Luar La L", 0], ["Fuego Al ZAZA", "Luar La L", 0], ["Dame La Verde", "Luar La L", 0], ["Problema", "Dei V", 0], ["Baja y Sube", "Rokero", 0], ["BONNIE AND CLYDE", "iZaak", 1], ["YOGURCITO", "Blessd", 1], ["CLIMA", "Dei V", 0], ["Trending", "Dei V", 1], ["Quién Es Dei V?", "Dei V", 0], ["Martini", "Dei V", 0], ["Right Thru", "Dei V", 0], ["VVS", "Dei V", 0], ["Narcotics", "Dei V", 0], ["Single", "Dei V", 0], ["Te Capie", "Dei V", 0], ["$UELTA GATITA $UELTA", "Omar Courtz", 0], ["QUÉ LÍO", "Blessd", 0], ["JOKER", "Blessd", 0], ["URUS BLUE", "Blessd", 0], ["SORNERO", "Blessd", 0], ["MERO TOTE", "Blessd", 0], ["AGUA BENDITA", "Blessd", 0], ["NUEVA YORK", "Blessd", 0], ["CAPCANA COCOA", "Blessd", 0], ["BALCONCITO", "Blessd", 0], ["HO2", "FANTA ROSARIO", 0], ["5'3", "Yan Block", 0], ["Talento", "Yan Block", 0], ["111", "Yan Block", 0], ["18", "Yan Block", 0], ["Yo sé", "Yan Block", 0], ["666", "Yan Block", 0], ["secuestro", "Slayter", 0], ["Cri-Card", "Conep", 0], ["After", "Conep", 0], ["Contigo Na' Más", "Luar La L", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Ahora Me Llama", "Juhn", 1], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["La Ocasión", "De La Ghetto", 0], ["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Otra Mujer", "Ñengo Flow", 0], ["Acapella", "Bryant Myers", 0]]}, {"name": "SKTRT Old", "items": [["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Estamos Bien", "Bad Bunny", 0], ["La Ocasión", "De La Ghetto", 0], ["Me Acostumbré", "Arcángel", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Yeezy", "Anuel AA", 0], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Ahora Me Llama", "Juhn", 1], ["Acapella", "Bryant Myers", 0], ["Dentro de Ti", "Franco \"El Gorilla\"", 0], ["Ella Y Yo", "Pepe Quintana", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["Ella Te Las Va A Pegar", "Jon Z", 0], ["Otra Mujer", "Ñengo Flow", 0], ["Hoy", "Ñengo Flow", 0], ["Asalto", "Almighty", 0], ["Guerra", "Almighty", 0], ["Adderall", "Almighty", 0], ["Sólida", "Almighty", 0], ["Bryant Myers", "Bryant Myers", 0], ["Como Panas", "Bryant Myers", 0]]}];
 const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
@@ -312,6 +348,11 @@ const playCtx = (ctx, uri) => cmd('PUT', '/me/player/play', null, { context_uri:
 const A = {
   shut, login, 
   async toggle() { const on = S.p?.is_playing; if (S.p) { S.p.progress_ms = now(); S.p.at = Date.now(); S.p.is_playing = !on; paint(); } await cmd('PUT', on ? '/me/player/pause' : '/me/player/play'); },
+  async back() {
+    const t = S.back.pop();
+    if (t && S.p?.item) { S.queue = [S.p.item, ...S.queue]; S.p = { ...S.p, item: t, progress_ms: 0, at: Date.now(), is_playing: true }; S.backIn = 1; lastUri = t.uri; S.lastT = t; checkLike(t); paint(); setTimeout(loadQueue, 1500); }
+    await cmd('POST', '/me/player/previous');
+  },
   async next() { shift(1); await cmd('POST', '/me/player/next'); },
   async prev() { if (now() > 3000 && S.p) { S.p.progress_ms = 0; S.p.at = Date.now(); paint(); return cmd('PUT', '/me/player/seek', { position_ms: 0 }); } await cmd('POST', '/me/player/previous'); },
   async shuffle() { const v = !S.p?.shuffle_state; if (S.p) { S.p.shuffle_state = v; paint(); } await cmd('PUT', '/me/player/shuffle', { state: v }); setTimeout(loadQueue, 1200); },
@@ -322,7 +363,7 @@ const A = {
   queue() { sheet('<h2>A continuación</h2>' + (S.queue.length ? S.queue.slice(0, 15).map((t, i) => `<button class="opt" data-act="jump" data-n="${i + 1}" aria-label="Poner ${esc(t.name)}"><img src="${esc(cover(t, 64))}" alt=""><span class="two"><b>${esc(t.name)}</b><i>${esc(who(t))}</i></span>${ic('play', 20)}</button>`).join('') : '<p>No hay nada en la cola.</p>')); },
   async jump(el) { const n = +el.dataset.n; shut(); shift(n); for (let i = 0; i < n; i++) { S.hold = Date.now() + 4000; await api('POST', '/me/player/next'); if (i < n - 1) await wait(280); } S.hold = 0; await wait(600); poll(true); },
   more() { const t = S.p?.item; sheet(`<h2>${esc(t?.name || 'Opciones')}</h2>${t ? `<button class="opt" data-act="story">${ic('share')}Compartir en stories</button>` : ''}<button class="opt" data-act="devices">${ic('dev')}Dónde suena${S.p?.device ? ': ' + esc(S.p.device.name) : ''}</button>${t ? `<a class="opt" href="${esc(t.external_urls?.spotify || 'https://open.spotify.com')}" target="_blank" rel="noopener">${ic('out')}Abrir en Spotify</a>` : ''}`); },
-  account() { sheet(`<h2>${esc(S.me?.display_name || 'Tu cuenta')}</h2><button class="opt" data-act="devices">${ic('dev')}Dónde suena</button><button class="opt" data-act="logout">${ic('out')}${S.demo ? 'Salir de la demo' : 'Desconectar Spotify'}</button>`); },
+  account() { sheet(`<h2>${esc(S.me?.display_name || 'Tu cuenta')}</h2><button class="opt" data-act="devices">${ic('dev')}Dónde suena</button>${!S.demo && MK.some(p => !(store.get('mkdone') || {})[p.name]) ? `<button class="opt" data-act="mkLists">${ic('plus')}Crear Patapim 2.0 y SKTRT Old</button>` : ''}<button class="opt" data-act="logout">${ic('out')}${S.demo ? 'Salir de la demo' : 'Desconectar Spotify'}</button><p style="margin-top:12px;font-size:13px">Versión ${VER}</p>`); },
   async devices() { const ds = (await get('/me/player/devices'))?.devices || []; sheet('<h2>Dónde suena</h2>' + ds.map(d => `<button class="opt" data-act="move" data-id="${esc(d.id)}" data-name="${esc(d.name)}" ${d.is_restricted ? 'disabled' : ''}>${ic(d.is_active ? 'check' : 'dev')}<span class="two"><b>${esc(d.name)}</b><i>${esc([TYPES[d.type] || d.type, d.is_active && 'sonando aquí', d.is_restricted && 'no se puede controlar'].filter(Boolean).join(' · '))}</i></span></button>`).join('') + '<p style="margin-top:12px">¿No sale el que buscas? Abre Spotify en ese dispositivo y vuelve a mirar.</p>'); },
   async move(el) { shut(); S.pick = el.dataset.id; await api('PUT', '/me/player', null, { device_ids: [el.dataset.id], play: S.p ? !!S.p.is_playing : true }); toast('Ahora suena en ' + el.dataset.name); setTimeout(() => poll(true), 900); },
   hsong(el) { return playUris([el.dataset.uri], el.dataset.uri); },
@@ -362,6 +403,8 @@ document.addEventListener('submit', async e => {
 function setImg(el, src) { if (el && el.getAttribute('src') !== src) el.src = src; }
 function paint() {
   const p = S.p, t = p?.item;
+  if (t && S.lastT && S.lastT.uri !== t.uri && !S.backIn) { S.back.push(S.lastT); if (S.back.length > 30) S.back.shift(); }
+  if (t) S.lastT = t;
   $('#mini').hidden = !t;
   if (t) { setImg($('#mini img'), cover(t, 100)); $('#mini b').textContent = t.name; $('#mini i').textContent = who(t); }
   $$('[data-act=toggle]').forEach(b => { const on = !!p?.is_playing; if (b.dataset.on !== String(on)) { b.dataset.on = on; b.innerHTML = ic(on ? 'pause' : 'play', +b.dataset.s); b.setAttribute('aria-label', on ? 'Pausar' : 'Reproducir'); } });
@@ -375,7 +418,7 @@ function paint() {
   const n = S.queue[0]; $('.next b').textContent = n ? n.name : 'Nada más en la cola'; setImg($('.next img'), n ? cover(n, 64) : NOIMG);
   const l = $('[data-act=like]'); l.innerHTML = heart(S.liked[t.uri]); l.setAttribute('aria-pressed', !!S.liked[t.uri]);
   $('#devn').textContent = p.device?.name || 'Elegir dispositivo';
-  stack([t, ...S.queue.slice(0, 3)]); tick();
+  stack([t, ...S.queue.slice(0, 3)]); S.backIn = 0; tick();
 }
 const B = 'rotateX(16deg) rotateY(-24deg) rotateZ(5deg)';
 const POSE = [['0%,0%,0px', 1], ['27%,-15%,-90px', 1], ['55%,-30%,-190px', .9], ['86%,-48%,-310px', .6], ['110%,-62%,-420px', 0]];
@@ -386,7 +429,7 @@ function stack(ts) {
   ts.forEach((t, i) => {
     seen[t.uri] = (seen[t.uri] || 0) + 1; const key = t.uri + '#' + seen[t.uri]; keep.add(key);
     let el = [...box.children].find(c => c.dataset.key === key && !c.dataset.out);
-    if (!el) { el = document.createElement('div'); el.className = 'slab'; el.dataset.key = key; el.innerHTML = '<img alt="">'; $('img', el).src = cover(t, 500); pose(el, 4); box.append(el); el.offsetWidth; }
+    if (!el) { el = document.createElement('div'); el.className = 'slab'; el.dataset.key = key; el.innerHTML = '<img alt="">'; $('img', el).src = cover(t, 500); if (S.backIn && !i) { el.style.transform = `translate3d(-150%,14%,60px) ${B}`; el.style.opacity = 0; el.style.zIndex = 9; } else pose(el, 4); box.append(el); el.offsetWidth; }
     pose(el, i); $('img', el).alt = i ? '' : 'Portada de ' + t.name;
   });
   [...box.children].forEach(c => { if (!keep.has(c.dataset.key) && !c.dataset.out) { c.dataset.out = 1; c.style.transform = `translate3d(-150%,14%,60px) ${B}`; c.style.opacity = 0; setTimeout(() => c.remove(), 750); } });
@@ -529,6 +572,7 @@ const V = {
 <div id="hay" style="flex:1;min-height:0;display:flex;flex-direction:column"><div class="stack"></div><div class="tit"><h1></h1><p></p></div><div class="prog"><div class="rng" id="seek"><i></i><u></u><input type="range" min="0" max="100" step="0.1" aria-label="Progreso de la canción"></div><div><span id="cur">0:00</span><span id="tot"></span></div></div>
 <div class="ctl">${btn('like', 'Me gusta', heart())}<div class="pill g">${btn('prev', 'Anterior', ic('prev', 25), '')}<button class="orb" style="width:76px;height:76px" data-act="toggle" data-s="32"></button>${btn('next', 'Siguiente', ic('next', 25), '')}</div>${btn('save', 'Añadir a una playlist', ic('plus', 24))}</div>
 <div class="bar"><button class="dev g" data-act="devices" aria-label="Cambiar dónde suena">${ic('dev', 24)}<span class="two"><i>Suena en</i><b id="devn">Elegir dispositivo</b></span></button>${btn('story', 'Compartir en stories', ic('share', 24), 'b', 'style="width:66px;height:66px"')}${shuf()}</div></div></div>`, '', 'full');
+    gestures($('.pl'));
   },
   lista(title, sub, tracks, saveName) {
     S.lists_.pl = { uris: tracks.map(t => t.uri) }; S.saveName = saveName; S.saveUris = tracks.map(t => t.uri);
