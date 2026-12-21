@@ -103,7 +103,7 @@ dialog h2{margin:0 10px 10px}dialog p{margin:0 10px 8px;font-size:16px;line-heig
 .disc{height:100%;display:flex;flex-direction:column}.dcard{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;position:relative;touch-action:pan-y;user-select:none;-webkit-user-select:none}
 .dcard .slab{width:min(76vw,42vh,330px)}.dcard .tit{text-align:center;margin-top:28px;max-width:100%}.dcard.fly{transition:transform .32s cubic-bezier(.2,.9,.25,1),opacity .32s}
 .stamp{position:absolute;z-index:3;top:9%;padding:8px 16px;border-radius:14px;font-size:20px;font-weight:700;letter-spacing:.06em;border:3px solid;opacity:0;background:rgba(0,0,0,.35)}.stamp.yes{left:6%;color:#a6ffb8;transform:rotate(-12deg)}.stamp.no{right:6%;color:#ffb8c4;transform:rotate(12deg)}
-.dbtn{display:flex;justify-content:center;align-items:center;gap:16px;margin:12px 0 4px}.dbtn .b{width:60px;height:60px}
+.dbtn{display:flex;justify-content:center;align-items:center;gap:10px;margin:10px 0 4px}.dbtn .b{width:54px;height:54px}
 .opt[disabled]{opacity:.5}
 #view>*,.pl,#hay,.tit,.disc,.dcard,.dcard .tit,.pinfo,.ptop,.ctl,.bar,.prog{min-width:0;max-width:100%}
 .tit,.dcard .tit{width:100%;overflow:hidden}.tit p,.tit h1{max-width:100%}.dcard .tit h1,.dcard .tit p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -114,12 +114,13 @@ dialog h2{margin:0 10px 10px}dialog p{margin:0 10px 8px;font-size:16px;line-heig
 .pl img{-webkit-user-drag:none;-webkit-touch-callout:none;user-select:none;pointer-events:none}.pl{-webkit-user-select:none;user-select:none}
 .ver{margin:14px 0 0;font-size:12px;color:var(--soft);text-align:center;opacity:.7}#mini{touch-action:none}#mini img{pointer-events:none;-webkit-user-drag:none}
 #mini,#mini a{-webkit-user-drag:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#dprog{padding:14px 8px 0}#dprog div:last-child{margin-top:8px}#seek input:disabled{opacity:.4}
 </style></head><body>
 <div id="app"><div class="glow" aria-hidden="true"></div><main id="view"></main>
 <footer id="foot"><div id="mini" class="g" hidden><a href="#/player" draggable="false" aria-label="Abrir el reproductor"><img alt=""><span class="two"><b></b><i></i></span></a><button class="b" data-act="devices" aria-label="Cambiar dónde suena" style="width:44px;height:44px"></button><button class="orb" style="width:50px;height:50px" data-act="toggle" data-s="22"></button></div><div class="bar"><nav class="dock g" aria-label="Secciones"></nav></div></footer>
 <div id="toast" class="g" role="status"></div></div><dialog aria-label="Panel"></dialog>
 <script>'use strict';
-const VER = '1.4 (22 dic)';
+const VER = '1.5 (22 dic)';
 const API = 'https://api.spotify.com/v1', AUTH = 'https://accounts.spotify.com';
 const SCOPES = 'user-read-playback-state user-modify-playback-state user-read-currently-playing user-read-recently-played user-top-read user-library-read user-library-modify playlist-read-private playlist-read-collaborative playlist-modify-private playlist-modify-public';
 const REDIRECT = location.origin + location.pathname.replace(/index\.html$/, '');
@@ -386,8 +387,9 @@ const A = {
   dNo() { dTake(-1); },
   async dQ() { const t = dTake(1); if (!t) return; try { await cmd('POST', '/me/player/queue', { uri: t.uri }); toast('Añadida a la cola'); } catch (e) { explain(e); } },
   story, async shareFile() { try { await navigator.share({ files: [S.storyFile] }); } catch (e) { if (e.name !== 'AbortError') toast('No se ha podido compartir. Mantén pulsada la imagen para guardarla.'); } },
-  async save() { const l = (await playlists()).filter(p => p.owner?.id === S.me?.id || p.collaborative); sheet('<h2>Añadir a una playlist</h2>' + (l.length ? l.map(p => `<button class="opt" data-act="saveTo" data-id="${esc(p.id)}"><img src="${esc(pic(p.images, 60))}" alt="">${esc(p.name)}</button>`).join('') : '<p>Todavía no tienes playlists tuyas.</p>')); },
-  async saveTo(el) { shut(); await api('POST', `/playlists/${encodeURIComponent(el.dataset.id)}/items`, null, { uris: [S.p.item.uri] }); toast('Añadida a la playlist'); },
+  async dList() { const t = S.dq?.[0]; if (t) await A.save({ dataset: { uri: t.uri } }); },
+  async save(el) { const u = el?.dataset?.uri || S.p?.item?.uri || ''; const l = (await playlists()).filter(p => p.owner?.id === S.me?.id || p.collaborative); sheet('<h2>Añadir a una playlist</h2>' + (l.length ? l.map(p => `<button class="opt" data-act="saveTo" data-uri="${esc(u)}" data-id="${esc(p.id)}"><img src="${esc(pic(p.images, 60))}" alt="">${esc(p.name)}</button>`).join('') : '<p>Todavía no tienes playlists tuyas.</p>')); },
+  async saveTo(el) { shut(); await api('POST', `/playlists/${encodeURIComponent(el.dataset.id)}/items`, null, { uris: [el.dataset.uri || S.p.item.uri] }); toast('Añadida a la playlist'); },
   create() { sheet(`<h2>Nueva playlist</h2><form data-form="create"><label class="field g"><input name="n" maxlength="100" required placeholder="Nombre" aria-label="Nombre de la playlist" autocomplete="off"></label><button class="cta orb">Crear</button></form>`); },
   range(el) { S.range = el.dataset.v; V.resumen(); },
   tab(el) { S.tab = el.dataset.v; V.biblioteca(); },
@@ -452,6 +454,7 @@ function setRange(s, v) { const r = $(s); if (!r) return; r.style.setProperty('-
 let seekBusy = false, volBusy = false, volT, endT = 0;
 function tick() {
   const t = S.p?.item; if (!t) return; const n = now();
+  if ($('#dprog')) { const dt = S.dq?.[0], mine = !!dt && dt.uri === t.uri; $('#seek input').disabled = !mine; if (!mine) return; $('#tot').textContent = mmss(t.duration_ms); }
   if ($('#seek') && !seekBusy) { setRange('#seek', n / t.duration_ms * 100); $('#cur').textContent = mmss(n); $('#seek input').setAttribute('aria-valuetext', mmss(n) + ' de ' + mmss(t.duration_ms)); }
   if (S.p.is_playing && n >= t.duration_ms && Date.now() - endT > 3000) { endT = Date.now(); setTimeout(() => poll(true), 500); }
 }
@@ -620,7 +623,7 @@ const V = {
     V.lista('Tu mix de la ' + p, days < 7 ? `Aprendiendo tus horas: llevo ${days} ${days === 1 ? 'día' : 'días'}. Mejora con el uso.` : 'Lo que sueles poner a esta hora.', l, 'Mix de la ' + p);
   },
   async descubrir() {
-    const id = show(`<div class="disc"><div class="ptop"><a class="b" href="#/" aria-label="Cerrar">${ic('down')}</a><div style="flex:1;text-align:center;font-size:17px;font-weight:600">Descubrir</div><span id="dn" style="width:76px;text-align:right;font-size:13px;color:var(--soft)"></span></div><div id="dz" class="dcard"><p class="msg">Buscando canciones nuevas…</p></div><div class="dbtn" id="db" hidden>${btn('dNo', 'Pasar', ic('x', 26))}${btn('dYes', 'Guardar en me gusta', heart())}<button class="orb" style="width:78px;height:78px" data-act="dPlay" aria-label="Escuchar">${ic('play', 32)}</button>${btn('dQ', 'Añadir a la cola', ic('plus', 24))}</div><p class="msg" style="padding:4px 0 0;font-size:14px">Desliza a la derecha para guardar y a la izquierda para pasar</p></div>`, '', 'full');
+    const id = show(`<div class="disc"><div class="ptop"><a class="b" href="#/" aria-label="Cerrar">${ic('down')}</a><div style="flex:1;text-align:center;font-size:17px;font-weight:600">Descubrir</div><span id="dn" style="width:76px;text-align:right;font-size:13px;color:var(--soft)"></span></div><div id="dz" class="dcard"><p class="msg">Buscando canciones nuevas…</p></div><div class="prog" id="dprog" hidden><div class="rng" id="seek"><i></i><u></u><input type="range" min="0" max="100" step="0.1" aria-label="Progreso de la canción"></div><div><span id="cur">0:00</span><span id="tot"></span></div></div><div class="dbtn" id="db" hidden>${btn('dNo', 'Pasar', ic('x', 26))}${btn('dYes', 'Guardar en me gusta', heart())}<button class="orb" style="width:78px;height:78px" data-act="dPlay" aria-label="Escuchar">${ic('play', 32)}</button>${btn('dQ', 'Añadir a la cola', ic('plus', 24))}${btn('dList', 'Añadir a una playlist', ic('queue', 24))}</div><p class="msg" style="padding:4px 0 0;font-size:14px">Desliza a la derecha para guardar y a la izquierda para pasar</p></div>`, '', 'full');
     let pool; try { const seen = new Set(store.get('dseen') || []); pool = shuffle(uniq((await mixes()).flatMap(m => m.fresh || [])).filter(t => !seen.has(t.uri)), Math.random); } catch (e) { if (id === vid) $('#dz').innerHTML = fail(e); return; }
     if (id !== vid) return; S.dq = pool; S.dAuto = false; swipe($('#dz')); dNext();
   },
@@ -723,8 +726,8 @@ function dNext() {
   const z = $('#dz'); if (!z) return; const t = S.dq?.[0];
   $('#dn').textContent = S.dq?.length ? S.dq.length + ' por ver' : '';
   z.classList.remove('fly'); z.style.transform = ''; z.style.opacity = '';
-  if (!t) { $('#db').hidden = true; z.innerHTML = '<div class="msg"><h1 style="color:#fff;margin-bottom:10px">Ya lo has visto todo</h1>Mañana habrá canciones nuevas.</div>'; return; }
-  $('#db').hidden = false;
+  if (!t) { $('#db').hidden = true; $('#dprog').hidden = true; z.innerHTML = '<div class="msg"><h1 style="color:#fff;margin-bottom:10px">Ya lo has visto todo</h1>Mañana habrá canciones nuevas.</div>'; return; }
+  $('#db').hidden = false; $('#dprog').hidden = false; tick(); if (S.p?.item?.uri !== t.uri) { setRange('#seek', 0); $('#cur').textContent = '0:00'; $('#tot').textContent = mmss(t.duration_ms); $('#seek input').disabled = true; }
   z.innerHTML = `<span class="stamp yes" aria-hidden="true">GUARDAR</span><span class="stamp no" aria-hidden="true">PASAR</span><div class="slab"><img src="${esc(cover(t, 600))}" alt="Portada de ${esc(t.name)}" draggable="false"></div><div class="tit"><h1>${esc(t.name)}</h1><p>${esc(who(t))}</p></div>`;
   z.animate?.([{ opacity: 0, transform: 'scale(.94)' }, { opacity: 1, transform: 'none' }], { duration: 300, easing: 'ease-out' });
   if (S.dAuto) playUris([t.uri], t.uri).catch(explain);
