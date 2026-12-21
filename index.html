@@ -198,6 +198,45 @@ async function api(method, path, q, body, again) {
 }
 const get = (p, q) => api('GET', p, q);
 
+
+/* ---------- playlists hechas por Claude ---------- */
+const MK = [{"name": "Patapim 2.0", "items": [["Ultima Cena", "Hades66", 0], ["LNMLDM", "Hades66", 0], ["YO QUIERO", "Hades66", 1], ["Lukeando", "Hades66", 1], ["Manhattan II", "Hades66", 0], ["OUVIOU", "Hades66", 0], ["Hablame de Dinero", "Hades66", 0], ["Tokicha", "J Castle", 0], ["Happy Monday (W Sound 10)", "W Sound", 0], ["444", "Yan Block", 1], ["9X19", "Slayter", 1], ["PACTO", "Jay Wheeler", 1], ["SETEADORA", "LAJA", 0], ["MAS QUE AMIGOS", "Blessd", 0], ["PALABRAS SOBRAN", "Blessd", 1], ["SRT", "Clarent", 0], ["BIENVENIDA", "Clarent", 0], ["Killa", "Bryant Myers", 0], ["McLaren", "YOVNGCHIMI", 0], ["TRAQUETO", "iZaak", 0], ["Casamigos", "Clarent", 0], ["Gra Gra Boom", "Clarent", 0], ["La de Bassy", "Clarent", 0], ["BABAYAGA", "Clarent", 0], ["Scat Pack", "Clarent", 0], ["NCAA", "Clarent", 0], ["Sport+ RMX", "Clarent", 1], ["ANTIOQUIA", "Blessd", 0], ["La Ruta", "Arcángel", 0], ["Baby Father 2.0", "YOVNGCHIMI", 0], ["Baby Glock", "YOVNGCHIMI", 0], ["TU$$I", "YOVNGCHIMI", 0], ["Glizzy Walk 2.5", "YOVNGCHIMI", 0], ["Baby Demon", "Anuel AA", 0], ["MODELITO", "Mora", 0], ["VVS4L", "Glizzy Gvng", 0], ["DIABLITA", "Myke Towers", 0], ["HELLCAT", "Eladio Carrión", 0], ["Kirby", "Conep", 0], ["VVS SWITCH", "Pressure 9X19", 1], ["QUIENES SON", "CDobleta", 0], ["2xLL", "JC Reyes", 0], ["MVLAN", "YOVNGCHIMI", 0], ["A 300", "JC Reyes", 0], ["BADGYAL", "SAIKO", 0], ["REMEDIO", "JC Reyes", 0], ["FLIPA", "JC Reyes", 0], ["STAR", "JC Reyes", 0], ["MUEVE ESE CULO", "JC Reyes", 0], ["BARRIO FINO", "JC Reyes", 0], ["TLX", "Luar La L", 0], ["OVER", "Luar La L", 0], ["Loka", "Luar La L", 0], ["Pieza Exhibición", "Luar La L", 0], ["Fuego Al ZAZA", "Luar La L", 0], ["Dame La Verde", "Luar La L", 0], ["Problema", "Dei V", 0], ["Baja y Sube", "Rokero", 0], ["BONNIE AND CLYDE", "iZaak", 1], ["YOGURCITO", "Blessd", 1], ["CLIMA", "Dei V", 0], ["Trending", "Dei V", 1], ["Quién Es Dei V?", "Dei V", 0], ["Martini", "Dei V", 0], ["Right Thru", "Dei V", 0], ["VVS", "Dei V", 0], ["Narcotics", "Dei V", 0], ["Single", "Dei V", 0], ["Te Capie", "Dei V", 0], ["$UELTA GATITA $UELTA", "Omar Courtz", 0], ["QUÉ LÍO", "Blessd", 0], ["JOKER", "Blessd", 0], ["URUS BLUE", "Blessd", 0], ["SORNERO", "Blessd", 0], ["MERO TOTE", "Blessd", 0], ["AGUA BENDITA", "Blessd", 0], ["NUEVA YORK", "Blessd", 0], ["CAPCANA COCOA", "Blessd", 0], ["BALCONCITO", "Blessd", 0], ["HO2", "FANTA ROSARIO", 0], ["5'3", "Yan Block", 0], ["Talento", "Yan Block", 0], ["111", "Yan Block", 0], ["18", "Yan Block", 0], ["Yo sé", "Yan Block", 0], ["666", "Yan Block", 0], ["secuestro", "Slayter", 0], ["Cri-Card", "Conep", 0], ["After", "Conep", 0], ["Contigo Na' Más", "Luar La L", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Ahora Me Llama", "Juhn", 1], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["La Ocasión", "De La Ghetto", 0], ["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Otra Mujer", "Ñengo Flow", 0], ["Acapella", "Bryant Myers", 0]]}, {"name": "SKTRT Old", "items": [["Diles", "Bad Bunny", 0], ["Soy Peor", "Bad Bunny", 0], ["Tu No Metes Cabra", "Bad Bunny", 0], ["Chambea", "Bad Bunny", 0], ["Krippy Kush", "Farruko", 0], ["Tú No Vive Así", "Arcángel", 0], ["Hasta Que Dios Diga", "Anuel AA", 0], ["Estamos Bien", "Bad Bunny", 0], ["La Ocasión", "De La Ghetto", 0], ["Me Acostumbré", "Arcángel", 0], ["Sola", "Anuel AA", 1], ["47", "Anuel AA", 1], ["Yeezy", "Anuel AA", 0], ["Esclava", "Bryant Myers", 1], ["Gan-Ga", "Bryant Myers", 1], ["Fanático del Full", "Trap Capos", 0], ["Diablita", "Trap Capos", 0], ["Me Pelea", "Trap Capos", 0], ["La Llamada", "Trap Capos", 1], ["La Paso Cabrón", "Trap Capos", 0], ["No Somos Ná", "Trap Capos", 0], ["De las 2", "Trap Capos", 0], ["Amigos y Enemigos", "Trap Capos", 1], ["Darte", "Alex Rose", 1], ["Contigo Na Más 2016", "Luar La L", 0], ["Ahora Me Llama", "Juhn", 1], ["Acapella", "Bryant Myers", 0], ["Dentro de Ti", "Franco \"El Gorilla\"", 0], ["Ella Y Yo", "Pepe Quintana", 1], ["Maliante HP", "Benny Benni", 1], ["Tu Me Enamoraste", "Lary Over", 1], ["Panda", "Almighty", 1], ["0 Sentimientos", "Jon Z", 1], ["Ella Te Las Va A Pegar", "Jon Z", 0], ["Otra Mujer", "Ñengo Flow", 0], ["Hoy", "Ñengo Flow", 0], ["Asalto", "Almighty", 0], ["Guerra", "Almighty", 0], ["Adderall", "Almighty", 0], ["Sólida", "Almighty", 0], ["Bryant Myers", "Bryant Myers", 0], ["Como Panas", "Bryant Myers", 0]]}];
+const norm = s => (s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, ' ').trim();
+async function findTrack([title, artist, rem]) {
+  const r = await get('/search', { q: title + ' ' + artist, type: 'track', limit: 10 });
+  const ts = r?.tracks?.items || [];
+  const byA = ts.filter(t => t.artists.some(a => norm(a.name) === norm(artist)));
+  const isRem = t => /remix|rmx/i.test(t.name);
+  const pool = byA.length ? byA : ts;
+  const nt = norm(title).split(' ')[0];
+  const ok = pool.filter(t => norm(t.name).includes(nt));
+  const p2 = ok.length ? ok : pool;
+  return (rem ? p2.find(isRem) : p2.find(t => !isRem(t))) || p2[0] || null;
+}
+async function makeLists() {
+  const done = store.get('mkdone') || {}, miss = [];
+  for (const pl of MK) {
+    if (done[pl.name]) continue;
+    const uris = [];
+    for (let i = 0; i < pl.items.length; i++) {
+      sheet(`<h2>Creando ${esc(pl.name)}</h2><p>Buscando canciones: ${i + 1} de ${pl.items.length}</p><p>No cierres la app hasta que acabe.</p>`);
+      let t = null;
+      for (let k = 0; k < 3 && !t; k++) {
+        try { t = await findTrack(pl.items[i]); break; } catch (e) { if (e.status === 429) await sleep(Math.max(1000, S.blocked - Date.now())); else break; }
+      }
+      if (t && !uris.includes(t.uri)) uris.push(t.uri); else if (!t) miss.push(pl.items[i][0] + ' – ' + pl.items[i][1]);
+      await sleep(120);
+    }
+    const p = await api('POST', '/me/playlists', null, { name: pl.name, public: false, description: 'Hecha con Claude y Resplandor' });
+    for (let i = 0; i < uris.length; i += 100) await api('POST', `/playlists/${encodeURIComponent(p.id)}/items`, null, { uris: uris.slice(i, i + 100) });
+    done[pl.name] = p.id; store.set('mkdone', done);
+  }
+  S.lists = null;
+  sheet(`<h2>Playlists creadas</h2><p>${MK.map(p => esc(p.name)).join(' y ')} ya están en tu biblioteca.</p>${miss.length ? `<p>No he encontrado ${miss.length}: ${miss.map(esc).join(', ')}.</p>` : ''}<button class="cta orb" data-act="shut">Vale</button>`);
+  if (location.hash === '#/biblioteca') V.biblioteca();
+}
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+
 /* ---------- avisos y paneles ---------- */
 let tt;
 function toast(m) { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 3200); }
@@ -281,6 +320,7 @@ const A = {
   create() { sheet(`<h2>Nueva playlist</h2><form data-form="create"><label class="field g"><input name="n" maxlength="100" required placeholder="Nombre" aria-label="Nombre de la playlist" autocomplete="off"></label><button class="cta orb">Crear</button></form>`); },
   range(el) { S.range = el.dataset.v; V.resumen(); },
   tab(el) { S.tab = el.dataset.v; V.biblioteca(); },
+  async mkLists() { await makeLists(); },
   artist(el) { S.q = el.dataset.name; if (location.hash === '#/buscar') V.buscar(); else go('#/buscar'); },
   async copy() { try { await navigator.clipboard.writeText(REDIRECT); toast('Copiada'); } catch { toast('Mantén pulsada la dirección para copiarla'); } },
   demo() { S.note = ''; S.demo = true; start(); },
@@ -431,7 +471,7 @@ const V = {
     find(); fill('#arts', id, async () => ((await get('/me/top/artists', { limit: 10, time_range: 'medium_term' }))?.items || []).map(a => `<button data-act="artist" data-name="${esc(a.name)}">${bub(a.images)}<span class="name">${esc(a.name)}</span></button>`).join(''));
   },
   async biblioteca() {
-    const id = show(`<div class="haze"></div><div class="head"><h1>Biblioteca</h1><div style="display:flex;gap:10px">${btn('create', 'Crear playlist', ic('plus', 24))}${btn('account', 'Tu cuenta', ic('more'))}</div></div><div class="seg g">${[['pl', 'Playlists'], ['ar', 'Artistas']].map(([v, t]) => `<button data-act="tab" data-v="${v}" aria-pressed="${S.tab === v}">${t}</button>`).join('')}</div><div class="grid" id="grid"></div>`, 'biblioteca');
+    const id = show(`<div class="haze"></div><div class="head"><h1>Biblioteca</h1><div style="display:flex;gap:10px">${btn('create', 'Crear playlist', ic('plus', 24))}${btn('account', 'Tu cuenta', ic('more'))}</div></div><div class="seg g">${[['pl', 'Playlists'], ['ar', 'Artistas']].map(([v, t]) => `<button data-act="tab" data-v="${v}" aria-pressed="${S.tab === v}">${t}</button>`).join('')}</div>${MK.some(p => !(store.get('mkdone') || {})[p.name]) && !S.demo ? `<button class="card g" data-act="mkLists" style="margin:0 16px 14px;display:flex;align-items:center;gap:12px;text-align:left;width:calc(100% - 32px)">${ic('plus', 24)}<span class="two"><b>Crear Patapim 2.0 y SKTRT Old</b><i>${MK.map(p => p.items.length).join(' + ')} canciones, playlists nuevas</i></span></button>` : ''}<div class="grid" id="grid"></div>`, 'biblioteca');
     fill('#grid', id, async () => S.tab === 'pl' ? [LIKED, ...await playlists()].map(p => `<a href="#/playlist/${esc(p.id)}"><span class="slab"><img src="${esc(pic(p.images, 300))}" alt="" loading="lazy"></span><span class="name">${esc(p.name)}</span></a>`).join('') : ((await get('/me/top/artists', { limit: 20, time_range: 'long_term' }))?.items || []).map(a => `<button data-act="artist" data-name="${esc(a.name)}">${bub(a.images)}<span class="name mid">${esc(a.name)}</span></button>`).join(''));
   },
   async playlist(pid) {
